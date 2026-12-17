@@ -1,0 +1,16 @@
+# Python 3.11, Windows
+numpy==2.4.6
+scipy==1.17.1
+shapely==2.2.0
+triangle==20250106
+Pillow==13.0.0
+rasterio==1.4.4
+mapbox-earcut==2.1.0
+lxml==6.2.0
+osmium==4.3.2
+pyogrio==0.13.0
+pyproj==3.7.2
+requests==2.34.2
+# nur für pipeline/nordschleife_bau (Laserdaten)
+networkx==3.6.1
+laspy[lazrs]

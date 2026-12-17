@@ -1,0 +1,11 @@
+# Daten, Bauergebnisse und fremde Inhalte gehören nicht ins Repository
+/data/
+/build/
+/import/
+/referenz/
+__pycache__/
+*.pyc
+# rechnerabhängig oder geheim
+/pipeline/config_local.py
+mapillary_token.txt
+.env
