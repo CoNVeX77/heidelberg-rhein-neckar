@@ -113,7 +113,8 @@ def add_rails(k, ke, kn, ctx, roadf, paved, road_z=None):
     import parkhaus                                  # keine Gleise im Einschnitt der Parkhausrampe
     cut = parkhaus.trench()
     cut = cut if not cut.is_empty and cut.intersects(tb) else None
-    for i in ctx["rail_tree"].query(tb):
+    # Feste Quellreihenfolge statt systemabhängiger Reihenfolge der räumlichen Treffer.
+    for i in sorted(ctx["rail_tree"].query(tb)):
         r = rails[i]
         if r["tunnel"]:
             continue

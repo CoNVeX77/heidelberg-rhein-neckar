@@ -1,0 +1,20 @@
+[
+ {
+  "name": "Emmertsgrund (Richtung Nord)",
+  "pos": [
+   2470.89,
+   123.07,
+   1156.2
+  ],
+  "heading": -22
+ },
+ {
+  "name": "Boxberg (Richtung Süd)",
+  "pos": [
+   2702.13,
+   154.2,
+   -583.23
+  ],
+  "heading": -153
+ }
+]

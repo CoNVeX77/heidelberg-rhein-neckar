@@ -21,6 +21,28 @@ SICHT = {"nordschleife_strecke": 2500, "nordschleife_gelaende": 9000, "nordschle
 DETAILS_AN = True
 DETAILS = BUILD / "nordschleife_details" / "nordschleife_details.kn5"
 DETAILS_SICHT = 700                                                # m Abstand zum Rechteck der Objekte (größte Sichtweite 580)
+# Optische Pakete 2 und 3 aus nordschleife_bau/ausbau.py. Erst nach Freigabe mit make_track aktivieren.
+ZUFAHRT_AN = True
+SICHERUNG_AN = True
+AUSBAU = BUILD / "nordschleife_ausbau"
+ZUFAHRT = AUSBAU / "nordschleife_zufahrt.kn5"
+SICHERUNG = AUSBAU / "nordschleife_sicherung.kn5"
+# Pakete 4 bis 6 aus nordschleife_bau/umfeld.py, getrennt schaltbar.
+CAMPING_AN = True
+UMGEBUNG_AN = True
+NACHT_AN = True
+UMFELD = BUILD / "nordschleife_umfeld"
+CAMPING = UMFELD / "nordschleife_camping.kn5"
+UMGEBUNG = UMFELD / "nordschleife_umgebung.kn5"
+NACHT = UMFELD / "nordschleife_nacht.kn5"
+# Fernstufe des Geländes aus nordschleife_bau/gelaende_fern.py: gleiche Datei mit vereinfachten Netzen
+# ab 1500 m. Nahbereich und Physik unverändert. VERWORFEN nach Spieltest 19.12.2026, nicht einschalten:
+# Im Spiel wurden die Fernnetze (lod_in 1500) nie gezeichnet, das Gelände jenseits 1500 m fehlte (Ursache offen;
+# Flags und Bezugskugeln stimmen). Selbst ohne dieses Gelände blieb die Bildrate gleich (144 -> 142 FPS offline, 44
+# Blickrichtungen) - das Gelände ist hier nicht der Engpass, also auch mit Korrektur kein Gewinn.
+# Nach einem Neubau des Geländes (bau_ns.py) gelaende_fern.py neu laufen lassen.
+GELAENDE_FERN_AN = False
+GELAENDE_FERN = BUILD / "nordschleife_fern" / "nordschleife_gelaende.kn5"
 WINTER = {"ns_grass": 0.8, "ns_wald": 0.8, "ns_luft_?": 0.35}       # seasonWinter je Material (winter.py)
 QUELLE = "Nordschleife: Geländedaten und Luftbild ©GeoBasis-DE / LVermGeoRP (2025), dl-de/by-2-0."
 
@@ -31,7 +53,59 @@ def aktiv():
 
 def dateien():
     """[(Pfad, einbauen?)] aller Dateien für make_track; bei False wird eine alte Kopie entfernt."""
-    return [(DIR / f, aktiv()) for f in DATEIEN] + [(DETAILS, aktiv() and DETAILS_AN and DETAILS.is_file())]
+    an = aktiv()
+    pakete = [(DETAILS, DETAILS_AN), (ZUFAHRT, ZUFAHRT_AN), (SICHERUNG, SICHERUNG_AN)]
+    pakete += [(CAMPING, CAMPING_AN), (UMGEBUNG, UMGEBUNG_AN), (NACHT, NACHT_AN)]
+    fern = GELAENDE_FERN_AN and GELAENDE_FERN.is_file()
+    if fern and an:                                             # Fernstufe muss zum aktuellen Gelände gehören
+        stand = json.loads((GELAENDE_FERN.parent / "stand.json").read_text(encoding="utf-8"))
+        assert stand["quelle_bytes"] == (DIR / GELAENDE_FERN.name).stat().st_size, "gelaende_fern.py neu laufen lassen"
+    basis = [(GELAENDE_FERN if fern and f == GELAENDE_FERN.name else DIR / f, an) for f in DATEIEN]
+    return basis + [(p, an and flag and p.is_file()) for p, flag in pakete]
+
+
+def licht_config():
+    """Lokales CSP-Licht in AC-Koordinaten. Alle Materialien bleiben tagsüber unverändert."""
+    aktivierte = {p for p, an in dateien() if an}
+    if NACHT not in aktivierte:
+        return ""
+    teile = []
+    for i, lampe in enumerate(json.loads((UMFELD / "lichter.json").read_text(encoding="utf8")), 1):
+        x, y, z = lampe["pos"]
+        teile.append(f"""
+[LIGHT_...]
+ACTIVE = 1
+DESCRIPTION = Nordschleife {lampe["zone"]} {i}
+POSITION = {x:.3f}, {y:.3f}, {z:.3f}
+DIRECTION = 0, -1, 0
+SPOT = 118
+SPOT_SHARPNESS = 0.32
+RANGE = 19
+RANGE_GRADIENT_OFFSET = 0.32
+FADE_AT = 300
+FADE_SMOOTH = 60
+COLOR = 1, 0.76, 0.46, 8
+COLOR_OFF = 0
+CONDITION = NIGHT_SMOOTH
+""")
+    materialien = [("nordschleife_nacht_laterne", "1, 0.76, 0.46, 7"),
+                   ("nordschleife_nacht_reflex", "1, 0.95, 0.83, 0.32")]
+    if UMGEBUNG in aktivierte:
+        materialien.append(("nordschleife_umgebung_fenster", "1, 0.46, 0.12, 1.5"))
+    if DETAILS in aktivierte:
+        materialien.append(("hd_tafel, hd_bruecke", "1, 0.96, 0.86, 0.15"))
+    for name, farbe in materialien:
+        teile.append(f"""
+[MATERIAL_ADJUSTMENT_...]
+ACTIVE = 1
+DESCRIPTION = Nordschleife nachts {name}
+MATERIALS = {name}
+KEY_0 = ksEmissive
+VALUE_0 = {farbe}
+VALUE_0_OFF = 0, 0, 0
+CONDITION = NIGHT_SMOOTH
+""")
+    return "".join(teile)
 
 
 def ziele():
@@ -48,8 +122,10 @@ def fern_zeilen():
         return []
     r = json.loads((DIR / "rechtecke.json").read_text(encoding="utf-8"))
     z = [(n, r[n], w) for n, w in SICHT.items()]
-    if dateien()[-1][1]:
-        z.append((DETAILS.stem, r["nordschleife_objekte"], DETAILS_SICHT))
+    for pfad, an in dateien():
+        if an and pfad in (DETAILS, ZUFAHRT, SICHERUNG, CAMPING, UMGEBUNG, NACHT):
+            bezug = "nordschleife_strecke" if pfad == ZUFAHRT else "nordschleife_objekte"
+            z.append((pfad.stem, r[bezug], DETAILS_SICHT))
     return [f"  {{ '{n}', {q[0]:.0f}, {q[1]:.0f}, {q[2]:.0f}, {q[3]:.0f}, {w} }}," for n, q, w in z]
 
 

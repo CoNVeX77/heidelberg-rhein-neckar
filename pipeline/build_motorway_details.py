@@ -25,7 +25,7 @@ import bridges
 import chains
 import textures
 from build import BASE_H, to_ac
-from config import BUILD, OSM_DIR
+from config import BUILD, ORIGIN_E, ORIGIN_N, OSM_DIR
 from geo import sample
 from kn5 import KN5
 from roads import load_roads, road_profile
@@ -59,6 +59,19 @@ MEDIAN_RAIL_MEAN = True
 MAPPED_PUSH = True
 MAPPED_CLEAR = 0.3
 MAPPED_PUSH_MAX = 1.5
+# Bisher wurden nur Stützpunkte alle ~5 m
+# gegen die Fahrbahnen geprüft; eine 5 m breite Rampe passte zwischen zwei Punkte. Jetzt gilt jedes Teilstück als Linie
+# (split_runs). Aus: SEGMENT_CHECK = False.
+SEGMENT_CHECK = True
+SEGMENT_CLEAR = -.5         # m: so tief darf ein Teilstück als Sehne in eine Fahrbahn ragen (Innenkurven), sonst Trennung
+SEGMENT_DZ = 2.0            # m: Nebenstraßen zählen nur, wenn sie an der Stelle so nah an der Höhe der Planke liegen
+SEGMENT_SKIP = {'footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track', None}
+# Die beiden Planken gehören zur Überführung 162492677 (layer=1), die im Wegenetz der Karte fehlt -> ganz weglassen.
+DROP_GUARDRAILS = {161955623, 161955625}
+# Standardmäßig aus: Planken auf höherer OSM-Ebene stehen nirgends auf Straßen, die sie überqueren
+# (level_filter). Nimmt 33 weitere Querstücke zwischen den Fahrbahnen weg; braucht GUARDRAIL_LAYERS in data/osm.
+LEVEL_CHECK = False
+GUARDRAIL_LAYERS = OSM_DIR / 'motorway_guardrail_layers.json'      # {OSM-ID: layer}, schreibt osm_motorway_guardrails.py
 
 
 def add_box(parts, material, pos, size):
@@ -121,6 +134,74 @@ def rail_strip(parts, pts):
         parts['guardrail'].append((V, np.vstack(T)))
     for j in range(0, n, 2):
         add_box(parts, 'guardrail', (P[j, 0], P[j, 1] + .3, P[j, 2]), (.1, .62, .1))
+
+
+def run_line(run):
+    """Leitlinie (n, 3) in AC-Koordinaten -> (n, 2) in UTM."""
+    return np.column_stack([np.asarray(run)[:, 0] + ORIGIN_E, ORIGIN_N - np.asarray(run)[:, 2]])
+
+
+def split_runs(runs, roads, height=None):
+    """Trennt Leitplanken dort, wo ein TEILSTÜCK (nicht nur ein Stützpunkt) durch eine Fahrbahn läuft.
+
+    roads: Wege mit line, w, hw, bridge, tunnel. Brücken und Tunnel zählen nicht (andere Ebene). height(road, x, y):
+    Fahrbahnhöhe für Nebenstraßen (nicht in RAIL_HW), None = zählt nicht. -> (Läufe, [(Weg-ID, x, y)] der Schnitte)"""
+    level = [r for r in roads if not r['bridge'] and not r['tunnel'] and r['hw'] not in SEGMENT_SKIP]
+    if not level:
+        return list(runs), []
+    surface = np.array([r['w'] / 2 + SEGMENT_CLEAR for r in level])
+    tree = shapely.STRtree([r['line'] for r in level])
+    out, cuts = [], []
+    for run in runs:
+        xy = run_line(run)
+        seg = shapely.linestrings(np.stack([xy[:-1], xy[1:]], 1))
+        bad = np.zeros(len(seg), bool)
+        hit, idx = tree.query(seg, predicate='dwithin', distance=float(surface.max()))
+        deep = shapely.distance(seg[hit], tree.geometries[idx]) < surface[idx]
+        for s, i in zip(hit[deep], idx[deep]):
+            r = level[i]
+            x, y = xy[s:s + 2].mean(0)
+            if r['hw'] not in RAIL_HW:                      # Gasse neben der Autobahn: nur echte Querung der Achse
+                if not seg[s].intersects(r['line']):
+                    continue
+                z = height(r, x, y) if height else None
+                if z is None or abs(z - BASE_H - np.asarray(run)[s:s + 2, 1].mean()) > SEGMENT_DZ:
+                    continue
+            if not bad[s]:
+                cuts.append((r['id'], x, y))
+            bad[s] = True
+        ends = np.r_[-1, np.flatnonzero(bad), len(seg)]
+        out.extend(run[a + 1:b + 1] for a, b in zip(ends[:-1], ends[1:]) if b - a >= 2)
+    return out, cuts
+
+
+def level_filter(line, layer, roads, tree):
+    """Prüfung für Planken auf höherer Ebene: -> Funktion(x, y), True = Punkt gehört nicht auf den Boden.
+
+    Eine Planke mit layer > Ebene der Straße, die sie quert, steht auf einer Überführung. Wo die nächste Straße (von der
+    sonst die Höhe käme) auf tieferer Ebene quer zur Planke läuft (> 30°), wird keine Planke gesetzt. Abschnitte neben
+    der eigenen Fahrbahn vor und hinter dem Bauwerk bleiben."""
+    def level(r):
+        return int(r.get('layer') or 0)
+    crossed = any(True for i in tree.query(line, predicate='intersects')
+               if not roads[i]['bridge'] and not roads[i]['tunnel'] and level(roads[i]) < layer)
+    if layer <= 0 or not crossed:
+        return lambda x, y: False
+
+    def direction(g, p):
+        s = g.project(p)
+        a, b = g.interpolate(max(0., s - 2)), g.interpolate(min(g.length, s + 2))
+        d = np.array([b.x - a.x, b.y - a.y])
+        return d / max(np.linalg.norm(d), 1e-9)
+
+    def off(x, y):
+        p = shapely.Point(x, y)
+        near = [roads[i] for i in tree.query(p, predicate='dwithin', distance=25)]
+        if not near:
+            return False
+        r = min(near, key=lambda r: r['line'].distance(p) - r['w'] / 2)
+        return level(r) < layer and abs(direction(r['line'], p) @ direction(line, p)) < .87
+    return off
 
 
 def lamp_mast(parts, base, arms, height, reach):
@@ -246,7 +327,9 @@ def exit_signs(k, parts, roads, rail_point, tree):
                     continue
                 z = base[1] + BASE_H
                 board(q, d, .5, 1.5, z + .9, (cell * 80 / 512, 0, (cell * 80 + 80) / 512, 240 / 256))
-                cylinder(parts, 'lamp_metal', base, base + [0, 2.4, 0], .035)
+                # P36: Metall vollständig hinter die bedruckte Fläche setzen.
+                post = base + np.array([d[0], 0., -d[1]]) * .06
+                cylinder(parts, 'lamp_metal', post, post + [0, 2.4, 0], .035)
                 n_bake += 1
             # Pfeilschild in der Trenninsel: dort, wo Rampe und Hauptfahrbahn >= 3 m Rand-zu-Rand auseinander sind
             for t in np.arange(14.0, min(90.0, link['line'].length), 4.0):
@@ -267,6 +350,7 @@ def exit_signs(k, parts, roads, rail_point, tree):
                         right = np.array([d[1], -d[0]])
                         for side in (-.8, .8):
                             foot = to_ac(np.array([c[0] + right[0] * side]), np.array([c[1] + right[1] * side]), np.array([z]))[0]
+                            foot = foot + np.array([d[0], 0., -d[1]]) * .06
                             cylinder(parts, 'lamp_metal', foot, foot + [0, 2.6, 0], .04)
                         n_sign += 1
                     break
@@ -556,8 +640,14 @@ def main():
     n_median = len(runs)
 
     # ---- kartierte Leitplanken ----
+    layers = json.loads(GUARDRAIL_LAYERS.read_text(encoding='utf-8')) if LEVEL_CHECK and GUARDRAIL_LAYERS.exists() else {}
+    if LEVEL_CHECK and not layers:
+        print(f'Achtung: {GUARDRAIL_LAYERS.name} fehlt, Leitplanken auf Überführungen werden nicht erkannt')
     for item in rail_sections:
+        if item['id'] in DROP_GUARDRAILS:
+            continue
         line = shapely.LineString(item['xy'])
+        off_level = level_filter(line, int(layers.get(str(item['id']), 0)) if LEVEL_CHECK else 0, rail_roads, rail_tree)
         # Kurze Stücke verhindern, dass Kurven oder Lücken überspannt werden.
         n = max(2, int(np.ceil(line.length / 5)) + 1)
         cur = []
@@ -568,6 +658,8 @@ def main():
                 current = rail_point(px, py, clear=.05 if pushed else -.2)
             else:
                 current = rail_point(p.x, p.y)
+            if current is not None and off_level(p.x, p.y):
+                current = None
             if current is not None and cur and (np.linalg.norm((current - cur[-1])[[0, 2]]) >= 6
                                                 or abs(current[1] - cur[-1][1]) >= 1):
                 current = None
@@ -585,6 +677,10 @@ def main():
         edge_m = float(sum(np.linalg.norm(np.diff(r[:, [0, 2]], axis=0), axis=1).sum() for r in edge_runs))
         n_edge = len(edge_runs)
         runs.extend(edge_runs)
+    if SEGMENT_CHECK:
+        runs, cuts = split_runs(runs, roads, profile_height)
+        print(f'{len(cuts)} Leitplankenstücke quer über Fahrbahnen getrennt:',
+              [(i, round(x), round(y)) for i, x, y in cuts])
     rail_m = float(sum(np.linalg.norm(np.diff(r[:, [0, 2]], axis=0), axis=1).sum() for r in runs))
     for run in runs:
         rail_strip(parts, run)

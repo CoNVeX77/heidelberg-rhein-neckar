@@ -1,7 +1,11 @@
 # Datenquellen und Lizenzen
 
-Die MIT-Lizenz gilt nur für den Code in diesem Repository. Geodaten, Scans und Texturen sind **nicht enthalten**. Wer damit
+Die MIT-Lizenz gilt nur für den Code in diesem Repository. Rohdaten, Scans und Texturen sind **nicht enthalten**. Wer damit
 eine Strecke baut und weitergibt, muss die Bedingungen der jeweiligen Quelle selbst einhalten.
+
+Die Tabellen unter `pipeline/` (`*.json`, `*.csv`, `*.npz`: Lage und Höhe von Laternen, Wegpunkten, Schildern, Brücken und Fahrbahnen)
+sind aus OpenStreetMap und amtlichen Höhendaten abgeleitet. Für sie gelten die Bedingungen dieser Quellen: © OpenStreetMap-Mitwirkende,
+ODbL 1.0; LGL, www.lgl-bw.de, © HVBG und ©GeoBasis-DE / LVermGeoRP (2025), alle dl-de/by-2-0, bearbeitet.
 
 | Quelle | Verwendung | Lizenz und Nennung |
 |---|---|---|
@@ -16,7 +20,11 @@ eine Strecke baut und weitergibt, muss die Bedingungen der jeweiligen Quelle sel
 
 Baum-, Gras- und einige Straßentexturen stammen im Original aus einem DrivEarth-Export und dürfen hier nicht verteilt
 werden. Wer selbst baut, legt eigene Dateien unter `data/import_assets/` ab. Zwingend nötig sind `trees.dds` (Baumatlas) und
-`grass.dds`; für die meisten anderen gibt es einen erzeugten Ersatz.
+`grass.dds`; für die meisten anderen gibt es einen erzeugten Ersatz. Für die Ausbaupakete, die Brückenstufe und die Nordschleife
+sind zusätzlich `asphalt.dds`, `asphalt_nm.dds`, `forest.dds` und die Dateien unter `de2/` nötig.
+
+Maße und Ansichten einzelner Bauwerke sind nach Wikipedia, Wikimedia Commons und Structurae nachgebaut (nur als Vorlage,
+keine Bilder übernommen). Die OpenStreetMap-Auszüge kommen über Geofabrik.
 
 ## Marken
 

@@ -1,6 +1,16 @@
 """Baut den AC-Track-Ordner aus build/kn5 und installiert ihn nach content/tracks."""
 import json
 import shutil
+import hd_export
+
+if __name__ == "__main__":
+    hd_export.stage_cli()
+
+import config
+import hd_zusatz
+import hd_abschluss
+
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -129,6 +139,7 @@ def _map_labels(img, roads, to_px):
         fonts = {True: ImageFont.truetype("arialbd.ttf", 30), False: ImageFont.truetype("arialbd.ttf", 21),
                  "small": ImageFont.truetype("arialbd.ttf", 17)}
     except OSError:
+        print("Karte: Schrift Arial fehlt, Beschriftung nur vorläufig")
         fonts = {True: ImageFont.load_default(), False: ImageFont.load_default(), "small": ImageFont.load_default()}
     groups = {}
     for r in roads:
@@ -270,6 +281,14 @@ def write_map(dst, roads):
     return img
 
 
+def kartenbild(dst, lid, roads):
+    """Karte und Umriss eines Straßenlayouts. Braucht die Schrift Arial."""
+    ui = dst / "ui" / lid
+    ui.mkdir(parents=True, exist_ok=True)
+    mp = write_map(dst / lid, roads)
+    mp.resize((512, int(512 * mp.height / mp.width))).save(ui / "outline.png")
+
+
 CREDITS = ("Gelände/Luftbild/Gebäude: LGL, www.lgl-bw.de, dl-de/by-2-0. "
            # Randgebiete (nachbar_download.py), beide dl-de/by-2-0
            "Randgebiete: ©GeoBasis-DE / LVermGeoRP (Rheinland-Pfalz), © HVBG (Hessen), dl-de/by-2-0. "
@@ -289,7 +308,7 @@ def write_ext_config(dst):
     groups = ""
     src_cfg = IMPORT_EXT / "ext_config.ini"
     if (IMPORT_EXT / "grassfx.dds").exists():
-        shutil.copy2(IMPORT_EXT / "grassfx.dds", ext / "grassfx.dds")
+        hd_export.copy(IMPORT_EXT / "grassfx.dds", ext / "grassfx.dds")
         lines, keep = [], False
         for ln in src_cfg.read_text(encoding="utf-8", errors="ignore").splitlines():
             if ln.startswith("["):
@@ -302,7 +321,7 @@ def write_ext_config(dst):
     cfg = f"""; CSP-Konfiguration – erzeugt von der Heidelberg-Pipeline
 [ABOUT]
 AUTHOR = heidelberg-rhein-neckar
-VERSION = 1.0
+VERSION = 1.5
 NOTES = Gelaende/Luftbild/Gebaeude LGL BW (dl-de/by-2-0), Randgebiete GeoBasis-DE / LVermGeoRP und HVBG (dl-de/by-2-0), Strassen OSM (ODbL), Grasatlas/Baeume aus lokalem DrivEarth-Export
 
 [INCLUDE]
@@ -339,8 +358,8 @@ MASK_MAIN_THRESHOLD = 0.15
 {groups}
 
 [RAIN_FX]
-PUDDLES_MATERIALS = road, road_rk, ns_asphalt, ns_road
-SOAKING_MATERIALS = road, road_rk, kerb_rk, sidewalk, terrain_?, far_?, track, track_gravel, ns_asphalt, ns_road, ns_beton, ns_kerb, ns_grass, ns_wald, ns_luft_?
+PUDDLES_MATERIALS = road, road_rk, hhr_race, hhr_asphalt, ns_asphalt, ns_road
+SOAKING_MATERIALS = road, road_rk, hhr_race, hhr_asphalt, kerb_rk, sidewalk, terrain_?, far_?, track, track_gravel, ns_asphalt, ns_road, ns_beton, ns_kerb, ns_grass, ns_wald, ns_kronen, ns_luft_?
 SMOOTH_MATERIALS = fac_?, concrete, steel
 LINES_MATERIALS = paint
 
@@ -400,7 +419,7 @@ MATERIAL_FLAG_0 = 1
     if (BUILD / "fenster").is_dir():                            # vereinzelt beleuchtete Fenster (fenster.py)
         import fenster                                          # greift erst, wenn `python fenster.py` die Masken erzeugt hat
         for f in fenster.dateien():
-            shutil.copy2(f, ext / f.name)
+            hd_export.copy(f, ext / f.name)
         cfg += fenster.ext_config()
     if (BUILD / "fensterlicht.kn5").exists():                   # zufällig beleuchtete Fenster (fensterlicht.py)
         import fensterlicht
@@ -411,11 +430,10 @@ MATERIAL_FLAG_0 = 1
     if (dst / "landmarks.kn5").exists():                        # Schlossbeleuchtung Heidelberg (schlosslicht.py)
         import schlosslicht
         cfg += schlosslicht.ext_config()
-    import winter                                               # Wintermodus nach Datum (winter.py)
-    cfg += winter.ext_config(ext)
-    if any((BUILD / "bodenbelag").glob("bodenbelag_*.kn5")):                     # Randstreifen im Winter (bodenbelag.py)
-        import bodenbelag
-        cfg += bodenbelag.ext_config()
+    if (dst / "nordschleife_nacht.kn5").is_file():
+        import nordschleife
+        cfg += nordschleife.licht_config()
+    (ext / "winter.lua").unlink(missing_ok=True)                 # Wintermodus entfernt
     if (ext / "feuerwerk.lua").exists():                        # Feuerwerk bei Nacht, Alte Brücke (feuerwerk.py)
         import feuerwerk
         cfg += feuerwerk.ext_config()
@@ -430,6 +448,13 @@ MATERIAL_FLAG_0 = 1
                 "ACTIVE = 1\nSCRIPT = fern.lua\n")
     if (ext / "geteilt.ini").exists():                          # geteilte Texturen (textur_teilen.py)
         cfg += (ext / "geteilt.ini").read_text(encoding="utf-8")
+    import paket13_aktiv
+    cfg += paket13_aktiv.bewuchs()
+    import esso_aktiv
+    cfg += esso_aktiv.licht()
+    import hd14_aktiv
+    cfg += hd14_aktiv.licht()
+    cfg = hd_zusatz.light(cfg)
     (ext / "ext_config.ini").write_text(cfg, encoding="utf-8")
 
 
@@ -489,27 +514,41 @@ def main():
     dst = AC_ROOT / "content" / "tracks" / TRACK_NAME
     dst.mkdir(parents=True, exist_ok=True)
     only_logic = sys.argv[1:] == ["logic"]
+    import paket10_aktiv
+    import paket11_aktiv
     L = layouts(roads)
+    cache = getattr(config,"HD_MONTAGE",BUILD)
 
     if not only_logic:
         # Netze zusammenfassen (kn5_merge, Bildrate: Bildzeit wächst mit der Gesamtzahl der Netze).
         # Blöcke, Fernsicht und die Objektdateien aus kn5_merge.MERGE_OBJECTS kommen aus build/kn5_merged.
         import kn5_merge
-        srcs = (sorted((BUILD / "kn5").glob("block_*.kn5")) + sorted((BUILD / "far").glob("far_*.kn5"))
+        from os import getenv
+        selected = getenv("HD_INPUT_RUN")
+        if selected:
+            from hd_build_paths import inputs
+            block_sources = inputs(selected, tiles_2km())
+            teleports.HD_BLOCKS = {f.name:f for f in block_sources}
+            if cache == BUILD:
+                cache = BUILD/'hd_eingang'/selected
+        else:
+            block_sources = sorted((BUILD / "kn5").glob("block_*.kn5"))
+        print("Blockquelle", selected or str(BUILD / "kn5"), flush=True)
+        srcs = (block_sources + sorted((BUILD / "far").glob("far_*.kn5"))
                 + [BUILD / n for n in sorted(kn5_merge.MERGE_OBJECTS) if (BUILD / n).exists()])
         srcs = [p for p in srcs if ".sync-conflict-" not in p.name]   # Konfliktkopien der Dateisynchronisierung nicht verarbeiten
-        merged = kn5_merge.cache_many(srcs, BUILD / "kn5_merged")
+        merged = kn5_merge.cache_many(srcs, cache / "kn5_merged")
         # Detailnetze je Block unter Knoten blkd_E_N (kn5_detailknoten), fern.lua schaltet sie nach
         # Abstand – ausgeblendete, aber eingeschaltete Netze ferner Blöcke kosteten in komplett ~4 ms je Bild.
         import kn5_detailknoten
         blk = [p for p in srcs if p.name.startswith("block_")]
-        detail = kn5_detailknoten.cache_many([merged[p] for p in blk], BUILD / "kn5_detail")
+        detail = kn5_detailknoten.cache_many([merged[p] for p in blk], cache / "kn5_detail")
         for p in blk:
             merged[p] = detail[merged[p]]
         # gleiche Fassaden-/Dach-/Asphalttexturen nur einmal in
         # extension/geteilt/ statt in jedem Block (−3 GB); CSP setzt sie per SHADER_REPLACEMENT ein (textur_teilen.py)
         import textur_teilen
-        geteilt = textur_teilen.cache_many([merged[p] for p in blk], BUILD / "kn5_geteilt")
+        geteilt = textur_teilen.cache_many([merged[p] for p in blk], cache / "kn5_geteilt")
         for p in blk:
             merged[p] = geteilt[merged[p]]
         # Zäune/Mauern/Hecken (zaeune.py) – gleiche Texturen in allen Blöcken ebenfalls teilen
@@ -518,35 +557,68 @@ def main():
             + sorted((BUILD / "parkautos").glob("parkautos_*.kn5")) \
             + sorted((BUILD / "bodenbelag").glob("bodenbelag_*.kn5")) \
             + sorted((BUILD / "fahrbahndetails").glob("fahrbahndetails_*.kn5"))   # Autos, Belag, Kanaldeckel
-        _zn_g = textur_teilen.cache_many(_zn, BUILD / "kn5_geteilt")
+        _zn_g = textur_teilen.cache_many(_zn, cache / "kn5_geteilt")
+        # Pakete 7/8 sind fertige KN5-Varianten. Vor dem Kopieren gegen die Basis prüfen.
+        import paket78
+        import hd_paketbau
+        paket78.MERGED = cache / 'kn5_merged'
+        paket78.SHARED = cache / 'kn5_geteilt'
+        hd_paketbau.prepare(blk, merged, cache/'hd_varianten', roads)
+        varianten = paket78.replacements()
+        for p in (*blk, BUILD / "signs.kn5"):
+            if p.name in varianten:
+                merged[p] = varianten[p.name]
+        # Die geprüften Paket-10-Varianten setzen auf den fertigen Detailblöcken auf.
+        p10 = paket10_aktiv.varianten({p.name: merged[p] for p in blk})
+        for p in blk:
+            if p.name in p10:
+                merged[p] = p10[p.name]
+        hd_export.copy(p10[paket10_aktiv.FELD], dst / paket10_aktiv.FELD)
+        paket11_aktiv.vorbereiten(blk, merged, dst)
+        import paket13_aktiv
+        paket13_aktiv.vorbereiten(blk, merged, dst)
+        import esso_aktiv
+        esso_aktiv.vorbereiten(blk, merged, dst)
+        import hd14_aktiv
+        hd14_aktiv.vorbereiten(dst)
+        hd_zusatz.install(dst)
         for _ord in ("zaeune", "dachaufbauten", "parkautos", "bodenbelag", "fahrbahndetails"):
             for _alt in dst.glob(f"{_ord}_*.kn5"):
                 if not (BUILD / _ord / _alt.name).exists():
                     _alt.unlink()
         for _z in _zn:
-            shutil.copy2(_zn_g[_z], dst / _z.name)
+            hd_export.copy(varianten.get(_z.name, _zn_g[_z]), dst / _z.name)
         (dst / "extension").mkdir(parents=True, exist_ok=True)
         (dst / "extension" / "geteilt.ini").write_text(
-            textur_teilen.installieren(BUILD / "kn5_geteilt", [p.name for p in blk] + [z.name for z in _zn],
+            textur_teilen.installieren(cache / "kn5_geteilt", [p.name for p in blk] + [z.name for z in _zn],
                                        dst / "extension"), encoding="utf-8")
+        import parkdecks
+        import hd_fahrbahn_export
+        # Erst nach der letzten Blockvariante. Der gemeinsame Paketcache bleibt unverändert.
+        fahrbahn = hd_fahrbahn_export.export({p.name: merged[p] for p in blk}, dst)
         for p in srcs:
+            if p.name in fahrbahn:
+                continue
             if p.parent == BUILD:
                 continue                                        # Objektdateien unten an ihrer Stelle
-            shutil.copy2(merged[p], dst / p.name)
+            if p.name == parkdecks.DECK_BLOCK:
+                parkdecks.export_deck(merged[p], dst / p.name)
+            else:
+                hd_export.copy(merged[p], dst / p.name)
         (dst / "extension").mkdir(parents=True, exist_ok=True)
         _zus = [f.name for _ord in ("zaeune", "dachaufbauten", "parkautos", "bodenbelag", "fahrbahndetails", "details")
                 for f in (BUILD / _ord).glob(f"{_ord}_*.kn5")]      # Blockzusatzdateien fern abschalten
-        (dst / "extension" / "fern.lua").write_text(kn5_detailknoten.lua([p.name for p in blk], zusatz=_zus),
+        (dst / "extension" / "fern.lua").write_text(paket13_aktiv.fern(kn5_detailknoten.lua([p.name for p in blk], zusatz=_zus)),
                                                     encoding="utf-8")
 
         def _obj(name):                                         # Objektdatei kopieren (zusammengefasst, falls vorgesehen)
-            shutil.copy2(merged.get(BUILD / name, BUILD / name), dst / name)
+            hd_export.copy(merged.get(BUILD / name, BUILD / name), dst / name)
         if (BUILD / "trees.kn5").exists():
-            shutil.copy2(BUILD / "trees.kn5", dst / "trees.kn5")
+            hd_export.copy(BUILD / "trees.kn5", dst / "trees.kn5")
         if (BUILD / "trees_ext.kn5").exists():                  # Bäume der Erweiterung (Bonfeld/A 6)
-            shutil.copy2(BUILD / "trees_ext.kn5", dst / "trees_ext.kn5")
+            hd_export.copy(BUILD / "trees_ext.kn5", dst / "trees_ext.kn5")
         if (BUILD / "roadside_trees.kn5").exists():
-            shutil.copy2(BUILD / "roadside_trees.kn5", dst / "roadside_trees.kn5")
+            hd_export.copy(BUILD / "roadside_trees.kn5", dst / "roadside_trees.kn5")
         if (BUILD / "neckar_water.kn5").exists():
             _obj("neckar_water.kn5")
         if (BUILD / "motorway_details.kn5").exists():
@@ -554,7 +626,7 @@ def main():
         if (BUILD / "lamps.kn5").exists():                      # Laternen innerorts (lamps.py)
             _obj("lamps.kn5")
         if (BUILD / "landmarks.kn5").exists():                  # 3D-Scans LAD BW (landmarks.py)
-            shutil.copy2(BUILD / "landmarks.kn5", dst / "landmarks.kn5")
+            hd_export.copy(varianten.get("landmarks.kn5", BUILD / "landmarks.kn5"), dst / "landmarks.kn5")
         if (BUILD / "tunnels.kn5").exists():                    # Tunnelröhren (tunnels.py)
             _obj("tunnels.kn5")
         if (BUILD / "guardrails.kn5").exists():                 # Leitplanken Landstraßen (guardrails_rural.py)
@@ -564,23 +636,23 @@ def main():
         if (BUILD / "sites.kn5").exists():                      # Tankstellen, Bahnsteige (sites.py)
             _obj("sites.kn5")
         if (BUILD / "stift_neuburg.kn5").exists():              # Klostermauern Stift Neuburg (stift_neuburg.py)
-            shutil.copy2(BUILD / "stift_neuburg.kn5", dst / "stift_neuburg.kn5")
+            hd_export.copy(BUILD / "stift_neuburg.kn5", dst / "stift_neuburg.kn5")
         if (BUILD / "feuerwache.kn5").exists():                 # Berufsfeuerwehr + Gerätehaus Handschuhsheim
-            shutil.copy2(BUILD / "feuerwache.kn5", dst / "feuerwache.kn5")
+            hd_export.copy(BUILD / "feuerwache.kn5", dst / "feuerwache.kn5")
         if (BUILD / "weisser_stein.kn5").exists():
-            shutil.copy2(BUILD / "weisser_stein.kn5", dst / "weisser_stein.kn5")
+            hd_export.copy(BUILD / "weisser_stein.kn5", dst / "weisser_stein.kn5")
         import nordschleife                                     # Nordschleife mit Tunnel ab L 535
         for _ns, _an in nordschleife.dateien():
             if _an:
-                shutil.copy2(_ns, dst / _ns.name)
+                hd_export.copy(_ns, dst / _ns.name)
             else:
                 (dst / _ns.name).unlink(missing_ok=True)
         if (BUILD / "tuerme.kn5").exists():                     # Türme und Schornsteine (tuerme.py), alle Layouts
-            shutil.copy2(BUILD / "tuerme.kn5", dst / "tuerme.kn5")
+            hd_export.copy(BUILD / "tuerme.kn5", dst / "tuerme.kn5")
         if (BUILD / "freileitung.kn5").exists():                # Gittermasten + Leiterseile (freileitung.py)
-            shutil.copy2(BUILD / "freileitung.kn5", dst / "freileitung.kn5")
+            hd_export.copy(BUILD / "freileitung.kn5", dst / "freileitung.kn5")
         for _th in (BUILD / "turmhelme").glob("turmhelme_*.kn5"):   # Kirchtürme/Helme aus OSM-3D (turmhelme.py)
-            shutil.copy2(_th, dst / _th.name)
+            hd_export.copy(_th, dst / _th.name)
         for _alt in dst.glob("maerkte_*.kn5"):                     # Blöcke ohne Markt mehr -> alte Datei weg
             if not (BUILD / "maerkte" / _alt.name).exists():
                 _alt.unlink()
@@ -591,50 +663,60 @@ def main():
             if not (BUILD / "details" / _alt.name).exists():
                 _alt.unlink()
         for _dt in (BUILD / "details").glob("details_*.kn5"):     # kleine Details aus OSM (details.py)
-            shutil.copy2(_dt, dst / _dt.name)
+            hd_export.copy(_dt, dst / _dt.name)
         for _mk in (BUILD / "maerkte").glob("maerkte_*.kn5"):     # Märkte/Schnellrestaurants (maerkte.py)
-            shutil.copy2(_mk, dst / _mk.name)
+            hd_export.copy(_mk, dst / _mk.name)
         if (BUILD / "hauptbahnhof.kn5").exists():               # Hauptbahnhof Heidelberg (hauptbahnhof.py)
-            shutil.copy2(BUILD / "hauptbahnhof.kn5", dst / "hauptbahnhof.kn5")
+            hd_export.copy(BUILD / "hauptbahnhof.kn5", dst / "hauptbahnhof.kn5")
         if (BUILD / "sandsteinbau.kn5").exists():               # Stadthalle + UB (sandsteinbau.py)
-            shutil.copy2(BUILD / "sandsteinbau.kn5", dst / "sandsteinbau.kn5")
+            hd_export.copy(BUILD / "sandsteinbau.kn5", dst / "sandsteinbau.kn5")
         for _eig in ("schloss_mannheim", "wasserturm", "sap_arena", "zoo", "sportzentrum", "pforte", "schlosshof", "steinsberg", "burgen"):    # Mannheimer Bauten (eigene Module)
             if (BUILD / f"{_eig}.kn5").exists():
-                shutil.copy2(BUILD / f"{_eig}.kn5", dst / f"{_eig}.kn5")
+                hd_export.copy(BUILD / f"{_eig}.kn5", dst / f"{_eig}.kn5")
         if (BUILD / "rallye.kn5").exists():                     # Flaggenlinien + Tafeln der Rallye-Strecke (rallye.py)
-            shutil.copy2(BUILD / "rallye.kn5", dst / "rallye.kn5")
+            hd_export.copy(BUILD / "rallye.kn5", dst / "rallye.kn5")
         if (BUILD / "zeitstrecke.kn5").exists():                # Flaggenlinien + Tafeln der Zeitstrecke (zeitstrecke.py)
-            shutil.copy2(BUILD / "zeitstrecke.kn5", dst / "zeitstrecke.kn5")
+            hd_export.copy(BUILD / "zeitstrecke.kn5", dst / "zeitstrecke.kn5")
         if (BUILD / "fensterlicht.kn5").exists():               # Leuchtfenster (fensterlicht.py)
-            shutil.copy2(BUILD / "fensterlicht.kn5", dst / "fensterlicht.kn5")
+            hd_export.copy(BUILD / "fensterlicht.kn5", dst / "fensterlicht.kn5")
+            paket11_aktiv.licht(dst, "fensterlicht.kn5")
         if (BUILD / "feldparkplatz.kn5").exists():              # Buchtenlinien Parkplatz Handschuhsheimer Feld
-            shutil.copy2(BUILD / "feldparkplatz.kn5", dst / "feldparkplatz.kn5")
+            hd_export.copy(BUILD / "feldparkplatz.kn5", dst / "feldparkplatz.kn5")
         if (BUILD / "drift.kn5").exists():                      # Drift-Gelände Hockenheim (drift.py)
-            shutil.copy2(BUILD / "drift.kn5", dst / "drift.kn5")
+            hd_export.copy(BUILD / "drift.kn5", dst / "drift.kn5")
         if (BUILD / "blitzer.kn5").exists():                    # Blitzer (blitzer.py) + Streckenskript
-            shutil.copy2(BUILD / "blitzer.kn5", dst / "blitzer.kn5")
+            hd_export.copy(BUILD / "blitzer.kn5", dst / "blitzer.kn5")
         if (BUILD / "benches.kn5").exists():                    # Sitzbänke aus OSM (benches.py)
             _obj("benches.kn5")
         if (BUILD / "parkhaus.kn5").exists():                   # Tiefgarage Bismarckgarten (parkhaus.py)
-            shutil.copy2(BUILD / "parkhaus.kn5", dst / "parkhaus.kn5")
+            hd_export.copy(BUILD / "parkhaus.kn5", dst / "parkhaus.kn5")
+            # P4-Wegweiser folgen den vorhandenen Wänden und Leuchten.
+            from paket78 import digest as p4_digest
+            p4 = BUILD / "deck15" / "aktiv" / "p4_detail.kn5"
+            if (p4_digest(dst / "parkhaus.kn5") != "9f0691c53a3daff37503afaaa8e762dbe1150da652b41238ec43cd13ec67317c"
+                    or p4_digest(p4) != "6f18f5577dc57070f2c995e136b7395670e3a63500e0a0bf3e5c3047b0fea53a"):
+                raise RuntimeError("P4-Wegweiser am aktuellen Parkhaus prüfen")
+            hd_export.copy(p4, dst / p4.name)
         if (BUILD / "parks.kn5").exists():                      # Park-Ausstattung (parks.py)
             _obj("parks.kn5")
         if (BUILD / "theodor_heuss.kn5").exists():              # Theodor-Heuss-Brücke (theodor_heuss.py)
-            shutil.copy2(BUILD / "theodor_heuss.kn5", dst / "theodor_heuss.kn5")
+            hd_export.copy(BUILD / "theodor_heuss.kn5", dst / "theodor_heuss.kn5")
         if (BUILD / "ernst_walz.kn5").exists():                 # Ernst-Walz-Brücke (ernst_walz.py)
-            shutil.copy2(BUILD / "ernst_walz.kn5", dst / "ernst_walz.kn5")
+            hd_export.copy(BUILD / "ernst_walz.kn5", dst / "ernst_walz.kn5")
             (dst / "extension").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(BUILD / "blitzer.lua", dst / "extension" / "blitzer.lua")
+            hd_export.copy(BUILD / "blitzer.lua", dst / "extension" / "blitzer.lua")
         import runden                                           # je aktive Runde ein Lua
         for _rr in runden.aktive():
             if (BUILD / _rr["lua"]).exists():                   # Zeitnahme große Runde
-                shutil.copy2(BUILD / _rr["lua"], dst / "extension" / _rr["lua"])
+                hd_export.copy(BUILD / _rr["lua"], dst / "extension" / _rr["lua"])
         if (BUILD / "ampeln.lua").exists():                     # Ampelschaltung
             (dst / "extension").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(BUILD / "ampeln.lua", dst / "extension" / "ampeln.lua")
+            hd_export.copy(BUILD / "ampeln.lua", dst / "extension" / "ampeln.lua")
         if (BUILD / "feuerwerk.lua").exists():                  # Feuerwerk Alte Brücke (feuerwerk.py)
             (dst / "extension").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(BUILD / "feuerwerk.lua", dst / "extension" / "feuerwerk.lua")
+            hd_export.copy(BUILD / "feuerwerk.lua", dst / "extension" / "feuerwerk.lua")
+        import hd_anschluss38
+        hd_anschluss38.export(dst)
         write_ext_config(dst)
         # alte Einzel-Layout-Dateien entfernen (Track hat jetzt Layouts)
         for old in ("models.ini", "logic.kn5", "map.png"):
@@ -666,7 +748,7 @@ def main():
         if only_logic:
             continue
         names = [f"logic_{lid}.kn5"] + [f"block_{e}_{n}.kn5" for e, n in sorted(blocks)]
-        # Astra: befahrbarer GP-Kurs in der Gesamtkarte; Rennlogik im eigenen Layout.
+        # Befahrbarer GP-Kurs in der Gesamtkarte; Rennlogik im eigenen Layout.
         # GP mit Abzweigen + alte
         # Waldschleife + Schikanen aus hockenheim_komplett.py, Tribünen ohne die Teile auf der alten Trasse.
         _hk = BUILD / "hockenheim" / "komplett"
@@ -674,14 +756,14 @@ def main():
         _hv_alt = BUILD / "hockenheim" / "package" / "hockenheim_venue_alt.kn5"
         if lid == "komplett" and all((_hk / f).is_file() for f in _hk_files) and _hv_alt.is_file():
             for f in _hk_files:
-                shutil.copy2(_hk / f, dst / f)
+                hd_export.copy(_hk / f, dst / f)
                 names.append(f)
-            shutil.copy2(_hv_alt, dst / "hockenheim_venue_alt.kn5")
+            hd_export.copy(_hv_alt, dst / "hockenheim_venue_alt.kn5")
             names.append("hockenheim_venue_alt.kn5")
         elif lid == "komplett" and (dst / "hockenheim_course.kn5").is_file():
             names.append("hockenheim_course.kn5")
             if (BUILD / "hockenheim_venue.kn5").exists():      # Tribünen/Zäune (hockenheim_venue.py)
-                shutil.copy2(BUILD / "hockenheim_venue.kn5", dst / "hockenheim_venue.kn5")
+                hd_export.copy(BUILD / "hockenheim_venue.kn5", dst / "hockenheim_venue.kn5")
                 names.append("hockenheim_venue.kn5")
         if (dst / "trees.kn5").exists():
             names.append("trees.kn5")
@@ -757,6 +839,7 @@ def main():
                 names.append("fensterlicht.kn5")
             elif _n:
                 names.append(f"fensterlicht_{lid}.kn5")
+                paket11_aktiv.licht(dst, f"fensterlicht_{lid}.kn5")
             print(f"  Fensterlicht {lid}: {_n} von {_alle} Netzen", flush=True)
         if (dst / "feldparkplatz.kn5").exists() and (475, 5476) in blocks:
             names.append("feldparkplatz.kn5")
@@ -768,6 +851,8 @@ def main():
             names.append("benches.kn5")
         if (dst / "parkhaus.kn5").exists() and (477, 5472) in blocks:   # nur mit dem Detailblock (Rampen, Gelände)
             names.append("parkhaus.kn5")
+            if (dst / "p4_detail.kn5").exists():
+                names.append("p4_detail.kn5")
         if (dst / "parks.kn5").exists():
             names.append("parks.kn5")
         if (dst / "theodor_heuss.kn5").exists() and (477, 5472) in blocks:   # Decks der Brücke liegen im Detailblock
@@ -775,13 +860,21 @@ def main():
         if (dst / "ernst_walz.kn5").exists() and (475, 5472) in blocks:      # Decks der Brücke liegen im Detailblock
             names.append("ernst_walz.kn5")
         names += [f"far_{e}_{n}.kn5" for e, n in sorted(set(tiles_2km()) - blocks) if (dst / f"far_{e}_{n}.kn5").exists()]
+        paket10_aktiv.ergaenzen(names, dst)
+        paket11_aktiv.ergaenzen(names, dst)
+        import paket13_aktiv
+        paket13_aktiv.ergaenzen(names, dst)
+        import esso_aktiv
+        esso_aktiv.ergaenzen(names, dst)
+        import hd14_aktiv
+        hd14_aktiv.ergaenzen(lid, names, dst)
+        hd_zusatz.add(lid, names, dst)
+        hd_abschluss.add(names, blocks)
         (dst / f"models_{lid}.ini").write_text(
             "".join(f"[MODEL_{i}]\nFILE={n}\nPOSITION=0,0,0\nROTATION=0,0,0\n\n" for i, n in enumerate(names)))
         (ld / "data" / "surfaces.ini").write_text(SURFACES.lstrip())
-        mp = write_map(ld, roads)
         ui = dst / "ui" / lid
-        ui.mkdir(parents=True, exist_ok=True)
-        mp.copy().resize((512, int(512 * mp.height / mp.width))).save(ui / "outline.png")
+        kartenbild(dst, lid, roads)
         if lid == "komplett":                                   # ganzes Gebiet statt einer Kachel
             import layout_preview
             layout_preview.bild(blocks, roads, layout_preview._runde(roads),
@@ -797,9 +890,16 @@ def main():
             # der Ladebildschirm liest die Zahl als Meter,
             # „1388 km²“ wurde zu 1,4 km. Jetzt Länge des befahrbaren Netzes in den Detail-Blöcken, Fläche in den Text.
             "length": str(int(round(netz_laenge(roads, blocks), -3))), "width": "3-14 m", "pitboxes": str(N_PITS),
-            "run": "freeroam", "author": "heidelberg-rhein-neckar", "version": "1.0", "year": 2026,
+            "run": "freeroam", "author": "heidelberg-rhein-neckar", "version": "1.5", "year": 2026,
         }, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"Layout {lid:10s}: {len(blocks):3d} Detail-Blöcke, {323 - len(blocks):3d} Nur-Fern, Spawn {sk}")
+        near, far = hd_export.counts(names)
+        print(f"Layout {lid:10s}: {near:3d} Detail-Blöcke, {far:3d} Nur-Fern, Spawn {sk}")
+    if not only_logic:
+        # Normalen, Campbell, Neckarbäume, Waldhänge auf den fertigen Modellen (hd_abschluss.py)
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix="abschluss_", dir=cache) as _tmp:
+            _ber = hd_abschluss.anwenden(dst, Path(_tmp) / "lauf", {p.name: p for p in blk})
+        (cache / "abschluss.json").write_text(json.dumps(_ber, indent=2), encoding="utf-8")
     _, raw = layout_spawns(roads, "start")
     app, allp = teleports.write_app(dests, raw, to_ac, layout_of_dest, list(L))
     (dst / "teleports_csp_extra_options.ini").write_text(teleports.server_snippet(allp, to_ac), encoding="utf-8")
@@ -807,20 +907,25 @@ def main():
     # Navi-Netz in extension/
     # (Server-Skript und Offline-App lesen es dort zuerst), Offline-App nach apps/lua (wie heidelberg_teleport)
     import navi
-    navi.schreiben()
-    shutil.copy2(navi.NETZ, dst / "extension" / navi.NETZ.name)
+    if hasattr(config,"HD_MONTAGE"):
+        hd_export.navi_output(navi, cache)
+    navi.schreiben(roads, L)
+    hd_export.copy(navi.NETZ, dst / "extension" / navi.NETZ.name)
     app_navi = teleports.AC_ROOT / "apps" / "lua" / navi.APP.name
     app_navi.mkdir(parents=True, exist_ok=True)
     for f in navi.APP.iterdir():
-        shutil.copy2(f, app_navi / f.name)
+        hd_export.copy(f, app_navi / f.name)
     # Navi auch als App im Fahrzeugdisplay (CSP Android Auto), sofern CSP es mitbringt
     aa_apps = teleports.AC_ROOT / "extension" / "lua" / "cars" / "android_auto" / "apps"
     if aa_apps.is_dir():
         aa_navi = aa_apps / navi.APP_AA.name
         aa_navi.mkdir(exist_ok=True)
         for f in navi.APP_AA.iterdir():
-            shutil.copy2(f, aa_navi / f.name)
+            hd_export.copy(f, aa_navi / f.name)
     print(f"Navi: Netz -> {dst / 'extension'}, App -> {app_navi}, Fahrzeugdisplay -> {aa_apps if aa_apps.is_dir() else 'fehlt'}")
+
+    if hasattr(config, "HD_MONTAGE"):
+        hd_export.complete(cache.parent, selected, hd_paketbau.A)
 
 
 if __name__ == "__main__":

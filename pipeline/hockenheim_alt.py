@@ -260,9 +260,7 @@ def _gravel_widths(gp, forest, schik):
 
 def _gravel_mesh(k, poly, terrain, ac):
     import hockenheim_venue as V
-    k.add_texture("hhr_gravel.dds", V.gravel_texture())
-    k.add_material("hhr_gravel", "ksPerPixel", {"ksAmbient": 0.5, "ksDiffuse": 0.5, "ksSpecular": 0.02, "ksSpecularEXP": 6.0,
-                                                "ksEmissive": (0.0, 0.0, 0.0), "ksAlphaRef": 0.0}, {"txDiffuse": "hhr_gravel.dds"})
+    V.gravel_material(k)
     area, part = 0.0, 0
     for piece in shapely.get_parts(poly):
         if piece.geom_type != "Polygon" or piece.area < 60:
@@ -501,8 +499,6 @@ def build_layout(lid, kx=None):
     k = KN5(f"{lid}_course")
     if kx is not None:
         kx.wrap(k, lid)
-    k.add_texture("hhr_asphalt.dds", textures.asphalt_dds())
-    k.add_material("hhr_asphalt", "ksPerPixel", {"ksAmbient": .48, "ksDiffuse": .52, "ksSpecular": .06}, {"txDiffuse": "hhr_asphalt.dds"})
     white = G.material(k, "white", (226, 225, 218))
     red = G.material(k, "red", (196, 32, 30))
     steel = G.material(k, "steel", (135, 143, 146))
@@ -683,7 +679,7 @@ def build_layout(lid, kx=None):
     (ui / "ui_track.json").write_text(json.dumps(dict(
         name=var["name"], description=var["desc"] + CREDITS, length=f"{gp.length:.0f} m", width="11–16 m",
         pitboxes="20", run="clockwise", country="Germany", city="Hockenheim", year=1966 if not schik else 1982,
-        tags=["circuit", "race", "Germany", "historic"], author="heidelberg-rhein-neckar", version="1.0"),
+        tags=["circuit", "race", "Germany", "historic"], author="heidelberg-rhein-neckar", version="1.5"),
         ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"{lid}: {gp.length:.1f} m, Kies {kies_m2:.0f} m², Leitplanken {rails_m:.0f} m, {rails} Motodrom-Schutzwände, "
           f"max. Längsneigung {max(abs(np.roll(gp.z, 1) - gp.z)) / gp.step:.1%}")

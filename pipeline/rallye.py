@@ -16,7 +16,7 @@ Eine Rallye-Strecke ist eine durchgehende Linie über mehrere Waldwege:
 
     python rallye.py scan     sucht den Weg je Strecke im Wegenetz -> data/osm/rallye.pkl
     python rallye.py          -> build/rallye.kn5 + build/rallye.lua + Bericht
-Danach die Blöcke aus bloecke() neu bauen, build_trees.py, einspielen. Daten © OpenStreetMap-Mitwirkende (ODbL).
+Danach die Blöcke aus bloecke() neu bauen, build_trees.py. Daten © OpenStreetMap-Mitwirkende (ODbL).
 """
 import pickle
 import sys

@@ -1533,7 +1533,9 @@ def add_buildings(ke, kn, k, roof_mat, road_mask, road_poly=None):
         cl_t = b["wall_cl"][src] & np.isin(cat, ["res", "office", "industrial", "shopgf", "lab", "math", "mathgf",
                                                   "parking", "barn"])
         cat = np.where(cl_t, "plain", cat)
-        for key in set(zip(cat.tolist(), colors[bb].tolist(), near[bb].tolist())):
+        # Feste Reihenfolge für Material-IDs, Fassaden und die gemeinsame 1WALL-Gruppe.
+        keys = set(zip(cat.tolist(), colors[bb].tolist(), near[bb].tolist()))
+        for key in sorted(keys):
             sel = (cat == key[0]) & (colors[bb] == key[1]) & (near[bb] == key[2])
             groups.setdefault(key, []).append((tris[sel], src[sel], is_gf))
     out = {}
@@ -1744,7 +1746,7 @@ def _track_polys(tb, paved):
     if len(idx) == 0:
         return empty, empty
     block = paved.buffer(0.4) if not paved.is_empty else None
-    # Astra: Der Puffer kann am Zentimeterraster eine Selbstüberschneidung
+    # Der Puffer kann am Zentimeterraster eine Selbstüberschneidung
     # bilden (463_5464). Nur reparierte Flächen sind als Aussparung relevant.
     if block is not None and not block.is_valid:
         block = shapely.make_valid(block, method="structure", keep_collapsed=False)
@@ -2056,6 +2058,14 @@ def _measured_colors(ke, kn):
     return dict(zip(d["bid"].tolist(), d["rgb"].tolist()))
 
 
+def _fassaden_treffer(gebaeude, flaechen):
+    """Je Gebäude gewinnt der erste Eintrag der OSM-Quelle, unabhängig vom Suchbaum."""
+    order = np.lexsort((flaechen, gebaeude))
+    ids = gebaeude[order]
+    unique, first = np.unique(ids, return_index=True)
+    return unique, flaechen[order[first]]
+
+
 def building_styles(ke, kn, b, zmin, zmax):
     """-> Typ, Farbindex, Laden-EG je Gebäude."""
     nb = len(b["centers"])
@@ -2083,6 +2093,7 @@ def building_styles(ke, kn, b, zmin, zmax):
     colors = np.array([facades.default_color(cats[i], i * 7919 + ke * 31 + kn) for i in range(nb)])
     if P["col_geoms"]:
         pi, gi = P["col_tree"].query(shapely.points(c), predicate="within")
+        pi, gi = _fassaden_treffer(pi, gi)
         colors[pi] = P["col_idx"][gi]
     for i, rgb in _measured_colors(ke, kn).items():
         if i < nb and cats[i] not in ("church", "barn", "parking", "castle"):
@@ -2713,10 +2724,11 @@ def _init_worker():
     SIG_KD = cKDTree(SIG_PTS) if len(SIG_PTS) else None
 
 
-def _job(blk):
+def _job(blk, out=None):
     ke, kn = blk
     t0 = time.time()
-    out = BUILD / "kn5"
+    if out is None:
+        out = BUILD / "kn5"
     try:
         p, s = build_block(ke, kn, _W["roads"], _W["tree"], out)
         return f"{p.name}: {s}  {p.stat().st_size/1e6:.1f} MB  {time.time()-t0:.1f}s"
@@ -2755,7 +2767,17 @@ def main():
         print(f"Straßenprofile vorbereitet: {chains.CACHE}", flush=True)
         return
     blocks = select_blocks(arg)
-    (BUILD / "kn5").mkdir(parents=True, exist_ok=True)
+    from functools import partial
+    import os
+    import hd_build_paths as shared
+    large = arg[0] in ("all", "shard")
+    if large:
+        shared.expected(blocks)
+        out = shared.start(shared.run_name(os.getenv("HD_BUILD_RUN")), shared.PC if os.name == "nt" else shared.NAS)
+    else:
+        out = BUILD / "kn5"
+        out.mkdir(parents=True, exist_ok=True)
+    job = partial(_job, out=out)
     # Streckenzug-Profile einmal zentral berechnen (Bau-Prozesse laden den Cache)
     _r = load_roads()
     bridges.init_ground_ends(_r)
@@ -2775,19 +2797,21 @@ def main():
     if workers == 1:
         _init_worker()
         for b in blocks:
-            msg = _job(b)
+            msg = job(b)
             print(msg, flush=True)
             if msg.startswith("FEHLER"):
                 failures.append(msg)
     else:
         from multiprocessing import Pool
         with Pool(workers, initializer=_init_worker) as pool:
-            for i, msg in enumerate(pool.imap_unordered(_job, blocks), 1):
+            for i, msg in enumerate(pool.imap_unordered(job, blocks), 1):
                 print(f"[{i}/{len(blocks)}] {msg}", flush=True)
                 if msg.startswith("FEHLER"):
                     failures.append(msg)
     if failures:
         raise SystemExit(f"{len(failures)} Blöcke fehlgeschlagen; Ausgabe prüfen.")
+    if large:
+        shared.finish(out, blocks)
 
 
 if __name__ == "__main__":

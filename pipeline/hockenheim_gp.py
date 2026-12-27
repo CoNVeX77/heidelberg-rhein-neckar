@@ -43,7 +43,7 @@ class Terrain:
         for e,n in BLOCKS:
             name=f'block_{e}_{n}.kn5'
             path=OUT/'access_blocks'/name
-            if block_dir is not None and (block_dir/name).exists():   # neu gebaute Blöcke vor dem Einspielen
+            if block_dir is not None and (block_dir/name).exists():   # neu gebaute Blöcke vor der Übernahme
                 path,staged = block_dir/name,True
             _,_,meshes,_ = read(path if staged and path.exists() else TRACK/name)
             for m in meshes:
@@ -123,7 +123,7 @@ def ribbon(k,name,a,b,za,zb,mat,closed=False,mask=None):
     v=pts[tri]
     bad=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0])[:,1]<0
     tri[bad]=tri[bad,::-1]
-    k.add_mesh(name,pts,tri,mat,uv=pts[:,[0,2]]/4,group=name,lod_out=4500)
+    k.add_mesh(name,pts,tri,mat,uv=pts[:,[0,2]]/(16 if mat=='hhr_asphalt' else 4),group=name,lod_out=4500)
 
 
 def material(k,name,color):
@@ -227,8 +227,6 @@ def build(staged=False,kx=None):
     k=KN5('hockenheim_course')
     if kx is not None:
         kx.wrap(k,'gp')
-    k.add_texture('hhr_asphalt.dds',textures.asphalt_dds())
-    k.add_material('hhr_asphalt','ksPerPixel',{'ksAmbient':.48,'ksDiffuse':.52,'ksSpecular':.06},{'txDiffuse':'hhr_asphalt.dds'})
     white=material(k,'white',(226,225,218))
     blue=material(k,'blue',(44,92,157))
     steel=material(k,'steel',(135,143,146))
@@ -307,12 +305,9 @@ def build(staged=False,kx=None):
             for n in (5463,5464):
                 piece=shape.intersection(shapely.box(e*1000,n*1000,(e+1)*1000,(n+1)*1000))
                 if piece.area<1: continue
-                name=f'hhr_dop_{e}_{n}'
-                if name not in k._mat_index:
-                    from dds import dds_bc1
-                    with Image.open(DOP_DIR/f'{e}_{n}.jpg') as photo:
-                        k.add_texture(name+'.dds',dds_bc1(photo.convert('RGB').resize((1024,1024))))
-                    k.add_material(name,'ksPerPixel',{'ksAmbient':.45,'ksDiffuse':.45},{'txDiffuse':name+'.dds'})
+                # vorher Luftbild (1 m je Pixel, dazu senkrecht gespiegelt: Wald auf dem Auslauf)
+                name='hhr_gravel' if zone in (1,3) else 'hhr_asphalt'
+                if name=='hhr_gravel': hockenheim_venue.gravel_material(k)
                 # Schnitt mit Geländedreiecken übernimmt deren exakte Neigung.
                 pieces=shapely.intersection(shapely.polygons(terrain.xy[terrain.tree.query(piece)]),piece)
                 tris=shapely.get_parts(shapely.constrained_delaunay_triangles(pieces))
@@ -329,7 +324,7 @@ def build(staged=False,kx=None):
                 uvw=np.linalg.solve(np.swapaxes(t[:,1:]-t[:,:1],1,2),(xy-t[:,0])[:,:,None])[:,:,0]
                 z=h[:,0]+np.sum(uvw*(h[:,1:]-h[:,:1]),axis=1)+.024
                 k.add_mesh(f'1DIRT_hhr_runoff_{zone}_{e}_{n}',ac(xy,z),np.arange(len(xy)).reshape(-1,3),name,
-                           uv=(xy-[e*1000,n*1000])/1000,lod_out=4000)
+                           uv=ac(xy,z)[:,[0,2]]/(16 if name=='hhr_asphalt' else 3),lod_out=4000)
                 runoff+=piece.area
     logic=KN5('hockenheim_race')
     def marking(station,offset,width,depth,mat,name):
@@ -396,7 +391,7 @@ def build(staged=False,kx=None):
     (ui/'ui_track.json').write_text(json.dumps(dict(name='Hockenheimring GP · Heidelberg Rhein-Neckar',
         description='Grand-Prix-Kurs mit eigener Boxengasse und drei Zeitmesslinien. Strecke und Leitplanken: © OpenStreetMap-Mitwirkende (ODbL). Gelände und Luftbild: LGL BW (dl-de/by-2-0).',
         length='4574 m',width='12–16 m',pitboxes='20',run='clockwise',country='Germany',city='Hockenheim',
-        tags=['circuit','race','Germany'],author='heidelberg-rhein-neckar',version='1.0'),ensure_ascii=False,indent=2),encoding='utf-8')
+        tags=['circuit','race','Germany'],author='heidelberg-rhein-neckar',version='1.5'),ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'GP {gp.length:.1f} m, Boxengasse {pit.length:.1f} m, {rails} Schutzwandstücke, {runoff:.0f} m² Auslaufzonen, max. Längsneigung {max(abs(np.roll(gp.z,1)-gp.z))/gp.step:.1%}')
 
 if __name__=='__main__':

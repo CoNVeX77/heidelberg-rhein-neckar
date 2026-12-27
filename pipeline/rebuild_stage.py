@@ -1,6 +1,6 @@
 """Baut eine Blockliste in einen EIGENEN Ordner (nicht build/kn5), z. B. zum Prüfen vor der Übernahme.
 
-python rebuild_stage.py LISTE.txt ZIELORDNER [PROZESSE] [INDEX ANZAHL]
+python rebuild_stage.py LISTE.txt [ZIELORDNER | --ziel LAUF] [PROZESSE] [INDEX ANZAHL]
   LISTE.txt: je Zeile "E N" (Südwestecke des 2-km-Blocks in km). INDEX/ANZAHL: nur jeden ANZAHL-ten Block ab INDEX
   (zwei Rechner: 0 2 und 1 2). Liest chain_profiles.pkl nur (kein prepare).
 """
@@ -26,11 +26,20 @@ def _job(out, blk):
 
 if __name__ == "__main__":
     blocks = [tuple(map(int, ln.split())) for ln in open(sys.argv[1]) if ln.strip()]
-    out = Path(sys.argv[2])
-    out.mkdir(parents=True, exist_ok=True)
+    import os
+    import hd_build_paths as shared
+    standard = len(sys.argv) == 2 or sys.argv[2] == "--ziel"
+    if standard:
+        name = shared.run_name(sys.argv[3] if len(sys.argv) > 2 else os.getenv("HD_BUILD_RUN"))
+        out = shared.start(name, shared.PC if os.name == "nt" else shared.NAS)
+        sys.argv[2:4] = [str(out)]
+    else:
+        out = Path(sys.argv[2])
+        out.mkdir(parents=True, exist_ok=True)
     procs = int(sys.argv[3]) if len(sys.argv) > 3 else 6
     if len(sys.argv) > 5:
         blocks = blocks[int(sys.argv[4])::int(sys.argv[5])]
+    shared.expected(blocks)
     fails = []
     with Pool(procs, initializer=build._init_worker) as pool:
         for i, msg in enumerate(pool.imap_unordered(partial(_job, out), blocks), 1):
@@ -40,3 +49,8 @@ if __name__ == "__main__":
     for f in fails:
         print(f)
     print("FERTIG", len(blocks) - len(fails), "ok,", len(fails), "Fehler")
+
+    if fails:
+        raise SystemExit(1)
+    if standard:
+        shared.finish(out, blocks)

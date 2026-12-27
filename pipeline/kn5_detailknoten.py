@@ -72,24 +72,63 @@ def lua(blocks, radius=2300.0, zusatz=(), radius_zusatz=750.0):
 local B = {{
 {chr(10).join(rows)}
 }}
+-- Paket 9: Die sechs Zusatzgruppen einer Kachel auf getrennte Bilder legen.
+local phase = {{bodenbelag=0, dachaufbauten=2, details=4, fahrbahndetails=5, parkautos=7, zaeune=9}}
+local gruppen = {{}}
+for i = 1, 10 do gruppen[i] = {{}} end
 local list = {{}}
 for _, b in ipairs(B) do
   local node = ac.findNodes(b[1])
   if node and #node > 0 then
-    list[#list + 1] = {{ node = node, x0 = b[2], x1 = b[3], z0 = b[4], z1 = b[5], r2 = b[6] * b[6], on = true }}
+    local typ, e, n = b[1]:match('^([%a_]+)_(%d+)_(%d+)$')
+    local versatz = phase[typ]
+    local r = b[6]
+    local aus = r + (versatz and 30 or 0)
+    local k = #list
+    if versatz or typ == 'blkd' then
+      k = math.floor(tonumber(e) / 2) * 3 + math.floor(tonumber(n) / 2) * 7 + (versatz or 1)
+    end
+    local g = gruppen[k % 10 + 1]
+    local eintrag = {{ node = node, x0 = b[2], x1 = b[3], z0 = b[4], z1 = b[5],
+                      r2 = r*r, aus2 = aus*aus, on = true }}
+    list[#list + 1] = eintrag
+    g[#g + 1] = eintrag
   end
 end
 ac.log('fern.lua: ' .. #list .. ' von ' .. #B .. ' Knoten gefunden')
+-- Die KN5-Distanzen allein schalten dieses Landmark im Spiel nicht um.
+-- Bei fehlendem Fernmodell bleibt die bisherige Nahfassung sichtbar.
+local nah = ac.findMeshes('lm_michaelskloster_0_?')
+local fern = ac.findMeshes('lm_michaelskloster_fern')
+local klosterOK = nah:size() == 5 and fern:size() == 1
+local stufe = nil
+local function kloster(c)
+  if not klosterOK then return end
+  local x, y, z = c.x - 2700.08, c.y - 342.53, c.z + 5841.04
+  local d2 = x*x + y*y + z*z
+  local grenze = stufe == 1 and 1170 or (stufe == 0 and 1230 or 1200)
+  local neu = d2 > 6000*6000 and 2 or (d2 >= grenze*grenze and 1 or 0)
+  if neu ~= stufe then
+    nah:setVisible(neu == 0)
+    fern:setVisible(neu == 1)
+    stufe = neu
+  end
+end
 local frame = 0
+local altX, altZ
 function script.update(dt)
-  frame = frame + 1
-  if frame % 10 ~= 1 then return end      -- alle 10 Bilder reicht (auch bei Pause/Teleport)
   local c = ac.getCameraPosition()
-  for i = 1, #list do
-    local b = list[i]
+  kloster(c)
+  -- Start, Teleport und harte Kameraschnitte im selben Bild abgleichen.
+  local sprung = not altX or (c.x-altX)^2 + (c.z-altZ)^2 > 30*30
+  altX, altZ = c.x, c.z
+  frame = frame % 10 + 1
+  local gruppe = sprung and list or gruppen[frame]
+  for i = 1, #gruppe do
+    local b = gruppe[i]
     local dx = math.max(b.x0 - c.x, 0, c.x - b.x1)
     local dz = math.max(b.z0 - c.z, 0, c.z - b.z1)
-    local on = dx * dx + dz * dz < b.r2
+    local on = dx * dx + dz * dz < ((not sprung and b.on) and b.aus2 or b.r2)
     if on ~= b.on then
       b.on = on
       b.node:setVisible(on)

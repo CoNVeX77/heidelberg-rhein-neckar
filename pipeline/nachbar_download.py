@@ -10,7 +10,7 @@ Quellen (beide Datenlizenz Deutschland – Namensnennung – 2.0, Höhen DHHN201
 
 Ablage NUR im Zwischenlager data/nachbar/{dgm,dom}/<ke>_<kn>.npy (1000x1000 float32, Zeile 0 = Norden, NaN = leer,
 wie data/dgm). Die Bau-Eingangsdaten data/dgm, data/dom bleiben unberührt; das Einmischen macht
-`python nachbar_download.py merge` (erst nach Ankündigung im MEMORY, danach `python geo.py fill`, `build.py prepare`).
+`python nachbar_download.py merge` (danach `python geo.py fill`, `build.py prepare`).
 
 python nachbar_download.py liste          # benötigte Kacheln zeigen
 python nachbar_download.py rlp            # Rheinland-Pfalz laden

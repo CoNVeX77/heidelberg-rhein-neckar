@@ -183,7 +183,7 @@ def load_roads():
     roads = parkhaus.road_changes(roads)
     import parkdecks                             # Parkdecks/Busdecks (Deckwege = Brücke auf der Deckebene)
     roads = parkdecks.road_changes(roads)
-    # Astra: lokale Ringzufahrt inklusive Continentalbrücke und Fahrerlager.
+    # Lokale Ringzufahrt inklusive Continentalbrücke und Fahrerlager.
     from hockenheim_access import extra_roads
     extra = extra_roads(roads)
     no_round = {r["id"] for r in extra}       # Ringzufahrt bleibt, wie vermessen

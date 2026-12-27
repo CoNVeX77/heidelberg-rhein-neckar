@@ -93,9 +93,9 @@ for nm,E_,sg,kk,zo in(('L',Le,1,kL,zL),('R',Re,-1,kR,zR)):
     for q in ndimage.find_objects(l):
         a0,b0=q[0].start,q[0].stop-1;zz[a0:b0+1]=ndimage.gaussian_filter1d(zz[a0:b0+1],2,axis=0,mode='nearest');zz[a0:b0+1,0]=zo[a0:b0+1]
         for a in range(a0,b0,SB):
-            b=min(b0,a+SB);r=np.arange(a,b+1);VV=ac(XX[r,:,0].ravel(),XX[r,:,1].ravel(),zz[r].ravel());FS.add(f'1ROAD_ns_kerb_{nm}_{a}',VV,hoch(VV,gitter(len(r),4)),'ns_kerb',uv=np.c_[np.repeat(s[r]-s[a0],4)/5,np.tile(np.linspace(0,1,4),len(r))].astype('f4'),lod_out=900.)
+            b=min(b0,a+SB);r=np.arange(a,b+1);VV=ac(XX[r,:,0].ravel(),XX[r,:,1].ravel(),zz[r].ravel());FS.add(f'1ROAD_ns_rand_{nm}_{a}',VV,hoch(VV,gitter(len(r),4)),'ns_kerb',uv=np.c_[np.repeat(s[r]-s[a0],4)/5,np.tile(np.linspace(0,1,4),len(r))].astype('f4'),lod_out=900.)
         for e0,e1 in((a0,a0-1),(b0,b0+1)):
-            pe=P[e1]+E_[e1]*nn[e1];kv=ac([pe[0],XX[e0,0,0],XX[e0,-1,0]],[pe[1],XX[e0,0,1],XX[e0,-1,1]],[zo[e1],zz[e0,0],zz[e0,-1]]);FS.add(f'1ROAD_ns_kerbkeil_{nm}_{e0}',kv,hoch(kv,np.array([[0,1,2]])),'ns_kerb')
+            pe=P[e1]+E_[e1]*nn[e1];kv=ac([pe[0],XX[e0,0,0],XX[e0,-1,0]],[pe[1],XX[e0,0,1],XX[e0,-1,1]],[zo[e1],zz[e0,0],zz[e0,-1]]);FS.add(f'1ROAD_ns_randkeil_{nm}_{e0}',kv,hoch(kv,np.array([[0,1,2]])),'ns_kerb')
         zo[a0:b0+1]=zz[a0:b0+1,-1]
     frei=~kk
     if KARTE:frei&=~ndimage.binary_dilation(shapely.contains_xy(rampN,*(P+(E_+sg*.5)[:,None]*nn).T),iterations=2)

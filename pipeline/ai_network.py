@@ -394,6 +394,8 @@ def main():
     roads = [r for r in load_roads() if (r["hw"] in NET_HW or r["id"] in orte_ki()) and wanted(r) and (ROUNDABOUTS or r["junction"] != "roundabout")
              and r["id"] not in ohne]
     allr = load_roads()
+    import hd_b36                                # B-36-Brücke Mannheim, Höhe wie im fertigen Modell
+    hd_b36.hoehen()
     bridges.init_ground_ends(allr)
     chains.build(allr, use_cache=True)
     import tunnels

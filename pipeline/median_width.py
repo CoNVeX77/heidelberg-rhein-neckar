@@ -1,6 +1,6 @@
 """Breite getrennter Richtungsfahrbahnen aus dem Abstand zur Gegenfahrbahn.
 
-Befund (Bonfeld-Sitzung 30.11., Replay B 36; hier am Luftbild nachgemessen, E466920 N5473357): Das Basis-DLM gibt bei
+Befund (B 36; am Luftbild nachgemessen, E466920 N5473357): Das Basis-DLM gibt bei
 autobahnähnlichen Bundesstraßen je Richtungsfahrbahn 10–11 m an (B 36, B 39, B 37, B 535, B 38a …), im Luftbild sind
 es rund 8,4 m Asphalt und 3 m Mittelstreifen. Die beiden Fahrbahnen stießen dadurch fast aneinander (Achsabstand
 11,7 m bei 11,0 m Breite), die Mittelleitplanke stand 0,3–0,6 m neben dem Asphalt, Fahrstreifen waren bis 5,5 m breit.

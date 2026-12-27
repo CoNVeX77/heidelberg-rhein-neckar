@@ -141,6 +141,8 @@ def installieren(outdir, bloecke, ext):
     """geteilte Texturen nach ext/geteilt/ abgleichen, -> ext_config-Abschnitt für die genannten Blöcke."""
     import json
     import shutil
+    import hd_asphalt
+    import hd_export
     outdir, ext = Path(outdir), Path(ext)
     mats = {}
     for b in bloecke:
@@ -154,7 +156,9 @@ def installieren(outdir, bloecke, ext):
     for tn in noetig:
         q = outdir / UNTERORDNER / tn
         if not (z / tn).exists() or (z / tn).stat().st_size != q.stat().st_size or (z / tn).read_bytes() != q.read_bytes():
-            shutil.copy2(q, z / tn)
+            hd_export.copy(q, z / tn)
+    if hd_asphalt.NAME in noetig:                                # Vorlage ist schief und zu stark
+        hd_asphalt.anwenden(outdir / UNTERORDNER / hd_asphalt.NAME, z / hd_asphalt.NAME)
     return ext_config(mats)
 
 

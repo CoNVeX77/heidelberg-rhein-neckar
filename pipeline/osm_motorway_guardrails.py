@@ -17,6 +17,7 @@ class Rails(osmium.SimpleHandler):
     def __init__(self):
         super().__init__()
         self.result = []
+        self.layers = {}
 
     def way(self, w):
         if w.tags.get('barrier') not in ('guard_rail', 'guardrail'):
@@ -36,18 +37,26 @@ class Rails(osmium.SimpleHandler):
         if road['bridge'] or road['tunnel'] or dist < road['w'] / 2 - 1:
             return
         self.result.append({'id': int(w.id), 'road_id': int(road['id']), 'xy': xy})
+        try:                                                 # Ebene für build_motorway_details.level_filter
+            layer = int(w.tags.get('layer', '0'))
+        except ValueError:
+            layer = 0
+        if layer:
+            self.layers[str(int(w.id))] = layer
 
 
 def main():
     h = Rails()
     # zweiter Extrakt für Bonfeld/A-6-Korridor; Gebiet ergibt sich aus der Nähe zu unseren Autobahnen
     for pbf in (OSM_DIR / 'karlsruhe-regbez.osm.pbf', BUILD / 'bonfeld' / 'stuttgart-regbez.osm.pbf'):
-        if pbf.exists():
-            h.apply_file(str(pbf), locations=True)
+        if not pbf.exists():      # ohne den zweiten Extrakt gingen 54 der 685 Planken still verloren
+            raise SystemExit(f'{pbf} fehlt, motorway_guardrails.json bliebe unvollständig')
+        h.apply_file(str(pbf), locations=True)
     seen = set()
     h.result = [v for v in h.result if not (v['id'] in seen or seen.add(v['id']))]
     p = OSM_DIR / 'motorway_guardrails.json'
     p.write_text(json.dumps(h.result, ensure_ascii=False), encoding='utf-8')
+    (OSM_DIR / 'motorway_guardrail_layers.json').write_text(json.dumps(h.layers, sort_keys=True), encoding='utf-8')
     print(f'{len(h.result)} kartierte Leitplanken-Abschnitte -> {p}')
 
 

@@ -115,6 +115,12 @@ class KN5:
         vb[:, 3:6] = n
         vb[:, 6:8] = uv
         vb[:, 8:11] = t
+        if name.startswith(("walls_block_", "1WALL_block_")):
+            # Nur das Bitmuster von -0.0 im eigenen Schreibpuffer ersetzen.
+            # Die Eingaben sowie kleine, von null verschiedene Werte bleiben erhalten.
+            bits = vb.view(np.uint32)
+            bits[bits == 0x80000000] = 0
+            p = vb[:, :3]  # Auch den Mittelpunkt aus den normalisierten Positionen bilden.
         out.append(struct.pack("<I", len(p)))
         out.append(vb.tobytes())
         flat = idx.astype(np.uint16).ravel()
@@ -141,6 +147,13 @@ class KN5:
         groups, self.groups = self.groups, {}
         for (name, mat, cast, vis, transp, layer, lin, lout, rend), (P, T, N, U, _) in groups.items():
             P, T, N, U = np.vstack(P), np.vstack(T), np.vstack(N), np.vstack(U)
+            # Die Reichweite einer Blockfassade vor der KN5-Aufteilung bestimmen.
+            # Andernfalls entscheidet der zufällige Zuschnitt über den Fernübergang.
+            if (name.startswith("walls_block_") and lin == 0 and lout >= 1500
+                    and (len(P) > VERT_LIMIT or len(T) > TRI_LIMIT)):
+                center = (P.min(0) + P.max(0)) / 2
+                reach = np.hypot(P[:, 0] - center[0], P[:, 2] - center[2]).max()
+                lout = max(lout, float(reach) + 300.0)
             cen = P[T].mean(1)
             if 0 < lout < 1500 and lin == 0:
                 key = np.floor(cen[:, 0] / cell).astype(np.int64) * 100003 + np.floor(cen[:, 2] / cell).astype(np.int64)

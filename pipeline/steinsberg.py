@@ -332,10 +332,12 @@ def _dreiecke(m, name, mat, poly, z, tw):
         c = np.array(t.exterior.coords[:3], float)
         if not poly.buffer(0.01).contains(shapely.Point(c.mean(0))):
             continue
-        P.append(np.column_stack([c, np.full(3, z)]))
-        U.append(c / tw)
-        T.append(np.array([[0, 1, 2], [0, 2, 1]]) + n[0])
-        n[0] += 3
+        p, uv = np.column_stack([c, np.full(3, z)]), c / tw
+        uv = uv - np.floor(uv.min(axis=0))                 # ganze Kacheln abziehen: Weltkoordinaten sind für float32 zu grob
+        P += [p, p]                                        # Rückseite mit eigenen Eckpunkten, sonst heben sich die Normalen auf
+        U += [uv, uv]
+        T.append(np.array([[0, 1, 2], [3, 5, 4]]) + n[0])
+        n[0] += 6
 
 
 def _module(m, name, pa, pb, z0, z1, vb, H, W, mats, glatt, seed):

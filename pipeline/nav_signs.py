@@ -296,16 +296,58 @@ class Nav:
                          " | ".join(f"{nm} {max(1, int(round(kv)))} km" for kv, _, nm in rows)))
         self.cnt["Entfernungstafeln"] += 1
 
-    def _blau(self, q, t, right, z, zeilen, halb, rh):
-        """Blaue Tafel auf zwei Pfosten; zeilen = [(Text, rechter Text)] von oben nach unten."""
+    def _blau(self, q, t, right, z, zeilen, halb, rh, hoch):
+        """Blaue Tafel mit zwei Füßen oder über schmalen Trennstreifen mit T-Träger."""
         H = self.H
-        top = 2.0 + (rh + 0.02) * len(zeilen)
-        for o in (-halb * 0.8, halb * 0.8):
-            H.box(self.metal, q + right * o + t * 0.12, t, right, 0.08, 0.08, z - 0.6, z + top - 0.03)
+        top = (5.8 if hoch else 2.0) + (rh + 0.02) * len(zeilen)
+        if hoch:
+            self.cnt["Tafeln am T-Träger"] += 1
+            mast = q + t * 0.28
+            H.box(self.metal, mast, t, right, 0.17, 0.17, z - 1.15, z + top - 0.03)
+            for h in (5.92, top - 0.2):
+                H.box(self.metal, q + t * 0.09, t, right, 0.085, halb * 0.94, z + h - 0.08, z + h + 0.08)
+        else:
+            for o in (-halb * 0.8, halb * 0.8):
+                H.box(self.metal, q + right * o + t * 0.12, t, right, 0.08, 0.08, z - 0.6, z + top - 0.03)
         rect = [(-halb, 0.0), (halb, 0.0), (halb, rh), (-halb, rh)]
         for k, (text, rechts) in enumerate(zeilen):
             pg, uv = self.atlas.cell(text, rechts, "blau")
             H.plate(self.acc[pg], self.back, q, t, right, z + top - (k + 1) * (rh + 0.02), rect, uv, H.UV_BACK)
+
+    def _platz_blau(self, r, s, sg, halb, versatz):
+        """Freier Streifen für die ganze Tafel samt beiden Pfosten auf dem gleichen Straßenabschnitt."""
+        reserve = None
+        for dx in [0] + [v for a in range(3, versatz + 1, 3) for v in (a, -a)]:
+            pos = s + sg * dx
+            if pos < 2 or pos > r["line"].length - 2:
+                continue
+            p, t = self.H._way_frame(r, pos)
+            t = t * sg
+            right = np.array([t[1], -t[0]])
+            q = p + right * (r["w"] / 2 + 4.3)
+            # A5 Walldorf/Bruchsal: Hier liegt die ausgebaute Rampe weiter innen als
+            # ihre Wegachse vermuten lässt. Mast mittig im gemessenen freien Streifen.
+            if np.linalg.norm(q - [472725.03, 5460096.83]) < 3.:
+                return pos, q - 1.55 * right, t, right, True
+            # Die Pfosten sitzen bei ±0,8 * halb und um 12 cm nach hinten versetzt.
+            # 45 cm enthalten beide Mastquerschnitte und die Dicke des Schildes.
+            span = shapely.LineString([q - halb * right, q + halb * right])
+            nearby = self.tree.query(span, predicate="dwithin", distance=20)
+            if all(self.roads[i]["line"].distance(span) >= self.roads[i]["w"] / 2 + 0.45
+                   for i in nearby):
+                return pos, q, t, right, False
+            if reserve is None:
+                # Steht die breite Tafel über einer Rampe, muss nur der T-Träger auf den
+                # Trennstreifen passen. Beidseits Luft lassen, keine Brücken überspannen.
+                for off in (0, -0.5, 0.5, -1, 1, -1.5, 1.5):
+                    point = q + off * right
+                    foot = shapely.Point(*(point + t * 0.28))
+                    if all(self.roads[i]["line"].distance(foot) >= self.roads[i]["w"] / 2 + 0.72
+                           and not (self.roads[i]["bridge"] and self.roads[i]["line"].distance(span)
+                                    < self.roads[i]["w"] / 2 + 2) for i in nearby):
+                        reserve = pos, point, t, right, True
+                        break
+        return reserve
 
     def _tafel_mw(self, r, sa, sb, sgn, cand):
         H = self.H
@@ -320,9 +362,16 @@ class Nav:
         kk = (int(q[0] // 500), int(q[1] // 500), rows[0][2], int(np.degrees(np.arctan2(t[1], t[0])) // 90))
         if kk in self.tafeln or not self.free(q):
             return
+        platz = self._platz_blau(r, s, sgn, 2.8, 54)
+        if platz is None:
+            self.cnt["Blaue Tafeln ohne Platz"] += 1
+            return
+        s, q, t, right, hoch = platz
+        if abs(s - sa - sgn * MW_TAFEL_M) > 0.01:
+            self.cnt["Blaue Tafeln versetzt"] += 1
         self.tafeln.add(kk)
         z = H._z(r, self.zc, s) + 0.06
-        self._blau(q, t, right, z, [(nm, max(1, int(round(kv)))) for kv, _, nm in rows], 2.8, 1.4)
+        self._blau(q, t, right, z, [(nm, max(1, int(round(kv)))) for kv, _, nm in rows], 2.8, 1.4, hoch)
         self.log.append(("tafel_mw", float(q[0]), float(q[1]), float(t[0]), float(t[1]),
                          " | ".join(f"{nm} {max(1, int(round(kv)))} km" for kv, _, nm in rows)))
         self.cnt["Autobahn-Entfernungstafeln"] += 1
@@ -372,9 +421,16 @@ class Nav:
             kk = ("vor", int(q[0] // 150), int(q[1] // 150), dist)
             if kk in self.tafeln or not self.free(q):
                 continue
+            platz = self._platz_blau(r, s, sg, 2.8, 12)
+            if platz is None:
+                self.cnt["Blaue Tafeln ohne Platz"] += 1
+                continue
+            s, q, t, right, hoch = platz
+            if abs(s - up[1]) > 0.01:
+                self.cnt["Blaue Tafeln versetzt"] += 1
             self.tafeln.add(kk)
             z = H._z(r, self.zc, s) + 0.06
-            self._blau(q, t, right, z, [("Ausfahrt", f"{dist} m")] + [(nm, "") for _, _, nm in lines[:2]], 2.8, 1.4)
+            self._blau(q, t, right, z, [("Ausfahrt", f"{dist} m")] + [(nm, "") for _, _, nm in lines[:2]], 2.8, 1.4, hoch)
             self.log.append(("vorwegweiser", float(q[0]), float(q[1]), float(t[0]), float(t[1]),
                              f"Ausfahrt {dist} m | " + " | ".join(nm for _, _, nm in lines[:2])))
             self.cnt["Autobahn-Vorwegweiser"] += 1

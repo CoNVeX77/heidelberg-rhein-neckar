@@ -51,7 +51,7 @@ NORD_VON = {"Neckarsteinach": _NECKAR_NS, "Darsberg": _NECKAR_NS}
 # in einer EIGENEN Datei und zählen nur mit Umgebungsvariable AC_NECKARSTEINACH=1. Übernahme: NS_FEST = True (dann
 # gemeinsames prepare/Abhängiges wie im Bericht build/neckarsteinach), Rückweg: NS_FEST = False.
 FILE_NS = OSM_DIR / "orte_steil_neckarsteinach.pkl"
-NS_FEST = True                                    # übernommen (Auftrag Hauptsitzung)
+NS_FEST = True                                    # übernommen
 NS_AKTIV = NS_FEST or os.environ.get("AC_NECKARSTEINACH") == "1"
 _STEIL = set()
 GEB_PUFFER = 60.0

@@ -135,7 +135,7 @@ def scan_block(blk):
         if n.startswith("1WALL"):
             walls.append(P)
             continue
-        if not n.startswith(("1ROAD_block", "1ROAD_br", "1ROAD_deck")):
+        if not n.startswith(("1ROAD_block", "1ROAD_br", "1ROAD_deck", "1ROAD_trk")):
             continue
         tt = P[m["i"].astype(int).reshape(-1, 3)]
         c = tt[:, :, :2].mean(1)

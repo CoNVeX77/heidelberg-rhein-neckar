@@ -1,5 +1,7 @@
 """Höhenmodell- und Luftbildzugriff über 1-km-Kacheln."""
 from functools import lru_cache
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 import numpy as np
 from PIL import Image
@@ -81,8 +83,27 @@ def fill_at(x, y):
     return ndimage.map_coordinates(a, [r.ravel(), c.ravel()], order=1, mode="nearest").reshape(x.shape).astype(np.float32)
 
 
-@lru_cache(maxsize=256)
+_nav_tiles = ContextVar("nav_tiles", default=None)
+
+
+@contextmanager
+def navi_tiles():
+    # 1.852 aktive Kacheln plus Ränder, nur für den einzelnen Navi-Prozess.
+    cache = lru_cache(maxsize=2048)(_read_tile)
+    token = _nav_tiles.set(cache)
+    try:
+        yield cache
+    finally:
+        _nav_tiles.reset(token)
+        cache.cache_clear()
+
+
 def _raw_tile(ke, kn, src="dgm"):
+    reader = _nav_tiles.get() if src == "dgm" else None
+    return (reader or _normal_tiles)(ke, kn, src)
+
+
+def _read_tile(ke, kn, src):
     p = {"dgm": DGM_DIR, "dom": DOM_DIR, "ndom": DGM_DIR.parent / "ndom"}[src] / f"{ke}_{kn}.npy"
     if not p.exists():
         return None
@@ -92,6 +113,9 @@ def _raw_tile(ke, kn, src="dgm"):
         full[:min(1000, t.shape[0]), :min(1000, t.shape[1])] = t[:1000, :1000]
         t = full
     return t
+
+
+_normal_tiles = lru_cache(maxsize=256)(_read_tile)
 
 
 def dgm_window(x0, y0, x1, y1, smooth=0.0, src="dgm", fill=True):

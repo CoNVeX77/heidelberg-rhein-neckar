@@ -22,7 +22,9 @@ Daten © OpenStreetMap-Mitwirkende (ODbL).
 """
 import collections
 import hashlib
+import json
 import re
+from pathlib import Path
 
 import numpy as np
 import shapely
@@ -109,14 +111,19 @@ BASE_H = 100.0                                          # wie build.BASE_H (AC-y
 def abbiegeverbote():
     """OSM-Abbiegebeschränkungen -> Liste (art, from_way, via_node, to_way); art 'no' oder 'only'. Zwischenspeicher."""
     import pickle
-    import osmium
-    pbfs = [p for p in (OSM_DIR / "karlsruhe-regbez.osm.pbf", BUILD / "bonfeld" / "stuttgart-regbez.osm.pbf") if p.exists()]
+    alle = [OSM_DIR / "karlsruhe-regbez.osm.pbf", BUILD / "bonfeld" / "stuttgart-regbez.osm.pbf"]
+    pbfs = [p for p in alle if p.exists()]
     stand = [(p.name, p.stat().st_mtime, p.stat().st_size) for p in pbfs]
-    if VERBOTE_PKL.exists():
-        d = pickle.loads(VERBOTE_PKL.read_bytes())
-        if d.get("stand") == stand:
-            return d["liste"]
+    # Isolierte Exporte haben einen leeren eigenen Speicher, der Bestand in data/osm kennt auch fehlende Auszüge
+    for f in dict.fromkeys((VERBOTE_PKL, OSM_DIR / "abbiegeverbote.pkl")):
+        if f.exists():
+            d = pickle.loads(f.read_bytes())
+            if {p.name for p in alle} == {x[0] for x in d["stand"]} and set(stand) <= set(map(tuple, d["stand"])):
+                return d["liste"]
+    if len(pbfs) != len(alle):
+        raise FileNotFoundError(f"Abbiegeverbote: es fehlt {[str(p) for p in alle if p not in pbfs]}")
 
+    import osmium
     class H(osmium.SimpleHandler):
         def __init__(self):
             super().__init__()
@@ -221,11 +228,24 @@ def nordschleife_dazu(knoten, kn_xy, kanten, kn, name_id):
           f"Höhensprung {z[1, 2] - start[2]:+.2f} m")
 
 
-def netz():
-    import make_track
+def netz(roads=None, layouts=None):
+    """Baudaten eines laufenden Exports nutzen und den großen Cache danach freigeben."""
+    import geo
     import roads as R
-    rd = R.load_roads()
-    lay = make_track.layouts(rd)
+    import make_track
+    import zusatzwege
+    rd = R.load_roads() if roads is None else roads
+    lay = make_track.layouts(rd) if layouts is None else layouts
+    rd = zusatzwege.fuer_navi(rd)                  # Emmertsgrund, Boxberg, Campus
+    restrictions = abbiegeverbote()
+    with geo.navi_tiles() as cache:
+        result = _netz(rd, lay, restrictions)
+        print("Navi: Höhenkacheln", cache.cache_info(), flush=True)
+        return result
+
+
+def _netz(rd, lay, restrictions):
+    import roads as R
     blocks = {lid: lay[lid][2] for lid in LAYOUTS if lid in lay}
 
     def maske(xy):
@@ -255,6 +275,8 @@ def netz():
     def hoehen(r, xy):
         """Fahrbahnhöhe (NHN) an den Stützpunkten des Wegs, wie im Kartenbau (vgl. ai_network.profile_z)."""
         nonlocal ohne
+        if "hoehe" in r:                           # Zusatzwege: aus den gebauten Modellen gelesen
+            return np.asarray(r["hoehe"], float)
         try:
             if r["bridge"]:
                 _, pxy, pz, _ = bridges.profile(r)
@@ -306,7 +328,7 @@ def netz():
         if kt[1] != kt[0]:
             an[kt[1]].append(i)
     verbote = set()
-    for art, fr, via, to in abbiegeverbote():
+    for art, fr, via, to in restrictions:
         n = knoten.get(via)
         if n is None:
             continue
@@ -327,18 +349,43 @@ def _ac(p):
     return (int(round((p[0] - ORIGIN_E) * 10)), int(round(-(p[1] - ORIGIN_N) * 10)), int(round((p[2] - BASE_H) * 10)))
 
 
-def schreiben():
-    kn_xy, namen, kanten, verbote = netz()
+def korrigieren(punkte, linien, enden, liste=None):
+    """Paket 26: fünf Kanten, die neben der gebauten Fahrbahn lagen (pakete/navi26.json, Dezimeter). Ändert punkte."""
+    if liste is None:
+        liste = json.loads((Path(__file__).with_name("pakete") / "navi26.json").read_text(encoding="utf-8"))
+    grad = collections.Counter(n for e in enden for n in e)
+    neu = list(linien)
+    for k in liste:
+        alt, soll = [tuple(p) for p in k["alt"]], [tuple(p) for p in k["neu"]]
+        treffer = [i for i, (l, _) in enumerate(linien) if l == alt]
+        if len(treffer) != 1:
+            raise ValueError(f"Navi-Korrektur bei {alt[0]}: {len(treffer)} Kanten, Paket 26 neu abgleichen")
+        i = treffer[0]
+        for n, a, b in ((enden[i][0], alt[0], soll[0]), (enden[i][1], alt[-1], soll[-1])):
+            if a != b:
+                if grad[n] != 1:
+                    raise ValueError(f"Navi-Korrektur bei {alt[0]}: Knoten hat Nachbarn")
+                punkte[n] = b
+        xy = np.array(soll, float)[:, :2]
+        neu[i] = (soll, int(round(np.linalg.norm(np.diff(xy, axis=0), axis=1).sum())))
+    return neu
+
+
+def schreiben(roads=None, layouts=None):
+    kn_xy, namen, kanten, verbote = netz(roads, layouts)
     ziele = _ziele()
-    out = [" ".join(map(str, _ac(p))) for p in kn_xy]
+    punkte = [_ac(p) for p in kn_xy]
+    linien = [([punkte[kt[0]]] + [_ac(p) for p in kt[6][1:-1]] + [punkte[kt[1]]], int(round(kt[5] * 10))) for kt in kanten]
+    linien = korrigieren(punkte, linien, [kt[:2] for kt in kanten])
+    out = [" ".join(map(str, p)) for p in punkte]
     out += [n.replace("\n", " ") for n in namen]
-    for ia, ib, k, ri, ni, L, pts, m, _wid in kanten:
+    for (ia, ib, k, ri, ni, _, _, m, _), (linie, L) in zip(kanten, linien):
         flat = []
-        px, pz, py = _ac(kn_xy[ia])
-        for x, z, y in (_ac(p) for p in pts[1:-1]):
+        px, pz, py = linie[0]
+        for x, z, y in linie[1:-1]:
             flat += [x - px, z - pz, y - py]
             px, pz, py = x, z, y
-        out.append(" ".join(map(str, [ia, ib, k, ri, ni, int(round(L * 10)), m] + flat)))
+        out.append(" ".join(map(str, [ia, ib, k, ri, ni, L, m] + flat)))
     for name, x, z, y in ziele:
         out.append(f"{int(round(x * 10))} {int(round(z * 10))} {int(round(y * 10))} {name}")
     out += [f"{a} {b}" for a, b in verbote]

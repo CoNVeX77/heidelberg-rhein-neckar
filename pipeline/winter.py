@@ -1,4 +1,7 @@
-"""Winterbild der Karte, automatisch nach
+"""Seit Version 1.5 nicht mehr Teil der Karte. make_track.py ruft keine Funktion hier auf; bodenbelag.py
+und paket11_felder.py nutzen weiter _hoehen, _adj und BODEN.
+
+Winterbild der Karte, automatisch nach
 Datum. Nichts wird doppelt gebaut: CSP kennt je Material den Regler seasonWinter (weißt Grün/Helles ein) und
 seasonAutumn (färbt Laub braun-gelb); die Bedingung HD_WINTER hängt am Datum der Sitzung (YEAR_PROGRESS, Dez–Feb).
 Abstufung nach Höhe wie auf dem Foto: im Tal kahl-graue Bäume und leichter Reif, oben Raureif.

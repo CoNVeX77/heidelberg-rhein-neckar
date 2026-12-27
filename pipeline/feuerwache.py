@@ -211,10 +211,11 @@ class Netz:
 
     def quad(self, name, mat, p, uv):
         P, T, U, n = self.parts.setdefault((name, mat), ([], [], [], [0]))
-        P.append(np.asarray(p, float))
-        U.append(np.asarray(uv, float))
-        T.append(np.array([[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]]) + n[0])   # beidseitig
-        n[0] += 4
+        p, uv = np.asarray(p, float), np.asarray(uv, float)
+        P += [p, p]                                        # Rückseite mit eigenen Eckpunkten, sonst heben sich die Normalen auf
+        U += [uv, uv]
+        T.append(np.array([[0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6]]) + n[0])   # beidseitig
+        n[0] += 8
 
     def wand(self, name, mat, p0, p1, z0, z1, tw, th, vbase=None, u0=0.0):
         """Senkrechte Wand von p0 nach p1 (UTM), Textur tw x th m; v = 0 am Wandfuß (bzw. bei vbase)."""

@@ -4,6 +4,8 @@ import shapely
 from PIL import Image, ImageDraw
 
 from config import AC_ROOT, TRACK_NAME
+
+HD_BLOCKS = {}
 from geo import Field
 
 SPAWN_ADDR = (477703.0, 5473074.0)      # Startplatz 1 (UTM32 E/N), wird auf die nächste Hauptstraße gerückt
@@ -37,6 +39,7 @@ DESTINATIONS = [
     ("Schlierbach Am Schlierbachhang", 482153, 5473440, ("residential",), "Am Schlierbachhang"),
     ("Schlierbach Klingelhüttenweg", 481150, 5473240, ("residential",), "Klingelhüttenweg"),
     ("Parkplatz Handschuhsheimer Feld", 476350, 5476268, ("service",), "Wiesenweg"),   # feldparkplatz.py
+    ("Campbell Barracks", 477100, 5470439, ("residential",), "Am Paradeplatz"),   # Straße im Gelände (campbell.py)
     ("Messplatz Kirchheim", 476572, 5471010, ("residential",)),   # Hardtstraße direkt am Platz
     ("Leimen", 477557, 5466315, MAIN),
     ("Wiesloch", 478000, 5460200, MAIN),
@@ -250,7 +253,7 @@ def _block_road_tris(e, n):
     from kn5_read import read
     key = (e, n)
     if key not in _BLOCK_CACHE:
-        f = BUILD / "kn5" / f"block_{e}_{n}.kn5"
+        f = HD_BLOCKS.get(f"block_{e}_{n}.kn5", BUILD / "kn5" / f"block_{e}_{n}.kn5")
         tris = []
         if f.exists():
             _, _, meshes, _ = read(f)
@@ -340,7 +343,7 @@ def surface_any(p, guess):
     ke, kn = int(p[0] // 1000), int(p[1] // 1000)
     key = (ke - (0 if ke % 2 else 1), kn - (kn % 2))
     if key not in _ANY:
-        f = BUILD / "kn5" / f"block_{key[0]}_{key[1]}.kn5"
+        f = HD_BLOCKS.get(f"block_{key[0]}_{key[1]}.kn5", BUILD / "kn5" / f"block_{key[0]}_{key[1]}.kn5")
         T = []
         if f.exists():
             _, _, meshes, _ = read(f)
@@ -429,15 +432,15 @@ def extra_pits(n, per_lot=12):
     from config import DATA, OSM_DIR
     A = pickle.load(open(OSM_DIR / "areas.pkl", "rb"))
     pe = shapely.from_wkb((DATA / "osm" / "paved_extra.wkb").read_bytes())
-    rewe = shapely.from_wkb((DATA / "osm" / "paved_spawn.wkb").read_bytes())
+    startplatz = shapely.from_wkb((DATA / "osm" / "paved_spawn.wkb").read_bytes())
     lots = []
     for r in A["parking"]:
         if r.get("access") in ("private", "no") or r.get("covered") == "yes" or r.get("layer", "").startswith("-"):
             continue
         g = shapely.from_wkb(r["wkb"])
-        if g.area < 600 or g.intersects(rewe.buffer(2)) or g.intersection(pe).area < 0.95 * g.area:
+        if g.area < 600 or g.intersects(startplatz.buffer(2)) or g.intersection(pe).area < 0.95 * g.area:
             continue
-        lots.append((g.distance(rewe), g))
+        lots.append((g.distance(startplatz), g))
     lots.sort(key=lambda t: t[0])
     out = []
     for _, g in lots:
@@ -600,6 +603,14 @@ def destinations(roads):
             res.append(drift.teleport())
     except Exception as ex:                  # noqa: BLE001
         print("Drift-Teleport nicht gesetzt:", ex)
+    # Ziel der Zusatzstufe Reichartshausen. load_roads() kennt deren Straßen nicht, die Höhe kommt aus dem fertigen Belag.
+    # Ohne diesen Eintrag ginge es beim Vollbau verloren (make_track.py schreibt die Teleportdatei nach hd_abschluss neu).
+    import json
+    from pathlib import Path
+    for q in json.loads((Path(__file__).with_name("reichartshausen") / "teleports.json").read_text(encoding="utf-8")):
+        x, y, z = q["pos"]
+        if in_map(x + ORIGIN_E, ORIGIN_N - z):
+            res.append((q["name"], np.array([x + ORIGIN_E, ORIGIN_N - z]), y + 100, -q["heading"] % 360))
     import nordschleife                      # Nordschleife, Tunnel ab L 535
     res += nordschleife.ziele()
     res += runde_destinations(roads, [q[1] for q in res])          # Punkte entlang der großen Runde

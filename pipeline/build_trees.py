@@ -146,10 +146,22 @@ def main():
         import ost_kante
         ost_kante.kappen(k)
     trees.material(k)
+    water_mask = None
+    if ext:
+        import hd_neckar36
+        water_kn5 = BUILD / 'neckar_water.kn5'
+        if water_kn5.is_file():
+            water_mask = hd_neckar36.river(water_kn5)
+        else:
+            print("P36: Neckar-Wasserfläche fehlt. Die Prüfung der B37-Baumstandorte entfällt.")
     t0, total = time.time(), 0
     with ProcessPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 8, initializer=_init) as ex:
         for i, ((ke, kn), g) in enumerate(ex.map(_tile, tiles, chunksize=4), 1):
             if g is not None:
+                if water_mask is not None and 504 <= ke <= 507 and 5467 <= kn <= 5468:
+                    g = hd_neckar36.filter_tile(g, water_mask)
+                    if g is None:
+                        continue
                 P, I, N, UV, n = g
                 e2 = ke if ke % 2 == 1 else ke - 1
                 n2 = kn if kn % 2 == 0 else kn - 1

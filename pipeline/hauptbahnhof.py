@@ -118,10 +118,12 @@ def _tris(m, name, mat, P, U):
     P = np.asarray(P, float).reshape(-1, 3)
     k = len(P) // 3
     idx = np.arange(3 * k).reshape(k, 3) + n[0]
-    Pl.append(P)
-    Ul.append(np.asarray(U, float).reshape(-1, 2))
-    Tl.append(np.vstack([idx, idx[:, ::-1]]))
-    n[0] += 3 * k
+    U = np.asarray(U, float).reshape(-1, 3, 2)
+    U = (U - np.floor(U.min(axis=1, keepdims=True))).reshape(-1, 2)    # ganze Kacheln abziehen: Weltkoordinaten sind für float32 zu grob
+    Pl += [P, P]                                           # Rückseite mit eigenen Eckpunkten, sonst heben sich die Normalen auf
+    Ul += [U, U]
+    Tl.append(np.vstack([idx, idx[:, ::-1] + 3 * k]))
+    n[0] += 6 * k
 
 
 def _richtung(tri):

@@ -61,7 +61,8 @@ def _noise(shape, scales, seed):
 
 
 def race_asphalt_textures():
-    """(Diffus-DDS, Normal-DDS): Streifen quer 0..1 über die Fahrbahn (~14 m), längs 16 m, in v nahtlos."""
+    """(Diffus-DDS, Normal-DDS, Diffus-DDS Randbelag): Streifen quer 0..1 über die Fahrbahn (~14 m), längs 16 m, in v nahtlos.
+    Der Randbelag hat dasselbe Korn (gleiche Normal-Map), aber keine Fugen, Schlieren und Bremsspuren; 16-m-Kachel."""
     from dds import dds_bc1
     S = 1024
     fine = _noise((S, S), [(0.6, 7.0), (1.6, 3.5)], 11)
@@ -69,6 +70,7 @@ def race_asphalt_textures():
     streak = _noise((S, S), [((70, 1.6), 3.2)], 13)                  # Längsschlieren (Zeilen = längs)
     rng = np.random.default_rng(14)
     stones = ndimage.gaussian_filter(((rng.random((S, S)) > 0.988) * rng.uniform(18, 40, (S, S))).astype(np.float32), 0.6)
+    rand = fine + broad + stones * 2.5
     u = np.linspace(0, 1, S)[None, :]
     edge = 9.0 * (np.abs(u - 0.5) * 2) ** 3                           # Ränder staubiger/heller
     v = 60.0 + fine + broad + streak + stones * 2.5 + edge
@@ -93,14 +95,15 @@ def race_asphalt_textures():
                 cols = np.clip((cx + w).astype(int), 0, S - 1)
                 v[rows, cols] -= fade * a
     v = np.clip(v, 22, 150)
-    rgb = np.stack([v * 0.985, v, v * 1.04], -1).clip(0, 255).astype(np.uint8)
+    rand = np.clip(rand + v.mean() + 2.0 - rand.mean(), 22, 150)      # so hell wie die Fahrbahn, minimal staubiger
+    rgb, rgb_rand = (np.stack([x * 0.985, x, x * 1.04], -1).clip(0, 255).astype(np.uint8) for x in (v, rand))
     h = fine * 0.9 + stones * 0.6
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.055
     gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.055
     n = np.stack([-gx, -gy, np.ones_like(gx)], -1)
     n /= np.linalg.norm(n, axis=-1, keepdims=True)
     nm = ((n * 0.5 + 0.5) * 255).astype(np.uint8)
-    return dds_bc1(Image.fromarray(rgb)), dds_bc1(Image.fromarray(nm))
+    return dds_bc1(Image.fromarray(rgb)), dds_bc1(Image.fromarray(nm)), dds_bc1(Image.fromarray(rgb_rand))
 
 
 def groove_texture():
@@ -177,13 +180,16 @@ def fence_texture():
 # ------------------------------------------------------------------ Asphalt + Gummispur (Kurs-KN5)
 def race_surface(k, gp):
     """GP-Fahrbahn 1ROAD_hhr + Gummispur. gp: hockenheim_gp.Lane (geschlossen)."""
-    dif, nm = race_asphalt_textures()
+    dif, nm, rand = race_asphalt_textures()
     k.add_texture("hhr_race.dds", dif)
     k.add_texture("hhr_race_nm.dds", nm)
-    k.add_material("hhr_race", "ksPerPixelNM",
-                   {"ksAmbient": 0.44, "ksDiffuse": 0.46, "ksSpecular": 0.14, "ksSpecularEXP": 34.0,
-                    "ksEmissive": (0.0, 0.0, 0.0), "ksAlphaRef": 0.0},
-                   {"txDiffuse": "hhr_race.dds", "txNormal": "hhr_race_nm.dds"})
+    # Rand, Boxengasse und Auslauf wie die Fahrbahn
+    k.add_texture("hhr_asphalt.dds", rand)
+    for name, tex in (("hhr_race", "hhr_race.dds"), ("hhr_asphalt", "hhr_asphalt.dds")):
+        k.add_material(name, "ksPerPixelNM",
+                       {"ksAmbient": 0.44, "ksDiffuse": 0.46, "ksSpecular": 0.14, "ksSpecularEXP": 34.0,
+                        "ksEmissive": (0.0, 0.0, 0.0), "ksAlphaRef": 0.0},
+                       {"txDiffuse": tex, "txNormal": "hhr_race_nm.dds"})
     n = len(gp.xy)
     cross = np.linspace(-1, 1, 7)
     st = np.arange(n + 1) * gp.step
@@ -1101,14 +1107,18 @@ def gravel_texture():
     return dds_bc1(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)))
 
 
+def gravel_material(k):
+    k.add_texture("hhr_gravel.dds", gravel_texture())
+    k.add_material("hhr_gravel", "ksPerPixel", {"ksAmbient": 0.5, "ksDiffuse": 0.5, "ksSpecular": 0.02, "ksSpecularEXP": 6.0,
+                                                "ksEmissive": (0.0, 0.0, 0.0), "ksAlphaRef": 0.0}, {"txDiffuse": "hhr_gravel.dds"})
+
+
 def gravel(k, gp, terrain, ways):
     """Kiesbetten als Optik auf dem Gelände (Physik bleibt die Fläche darunter). terrain: hockenheim_gp.Terrain."""
     g = gravel_polygons(gp, ways, debug=OUT / "kies_zonen.jpg")
     if g.is_empty:
         return 0.0
-    k.add_texture("hhr_gravel.dds", gravel_texture())
-    k.add_material("hhr_gravel", "ksPerPixel", {"ksAmbient": 0.5, "ksDiffuse": 0.5, "ksSpecular": 0.02, "ksSpecularEXP": 6.0,
-                                                "ksEmissive": (0.0, 0.0, 0.0), "ksAlphaRef": 0.0}, {"txDiffuse": "hhr_gravel.dds"})
+    gravel_material(k)
     area, part = 0.0, 0
     for piece in shapely.get_parts(g):
         if piece.geom_type != "Polygon" or piece.area < 80:

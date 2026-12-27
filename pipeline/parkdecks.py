@@ -179,12 +179,55 @@ def _lines(g):
     return [x for x in getattr(g, "geoms", []) if x.geom_type == "LineString" and x.length > 0.3]
 
 
+# AC sucht Oberflächenschlüssel auch mitten im Mesh-Namen. WALL in Walldorf
+# kollidiert mit ROAD. Der OSM- und Cache-Schlüssel bleibt unverändert.
+DECK_BLOCK = "block_475_5458.kn5"
+DECK_ALIASES = {"wiesloch_walldorf": "wiesloch_bussteig"}
+
+
+def deck_mesh_name(name):
+    return DECK_ALIASES.get(name, name)
+
+
+def export_deck(src, dst):
+    """Übernimmt auch vor dem Fix erstellte Paketblöcke, ohne den Cache zu ändern."""
+    import kn5_read
+    import shutil
+    import hd_export
+    import struct
+
+    if src.name != DECK_BLOCK or dst.name != DECK_BLOCK:
+        raise ValueError("Unerwarteter Parkdeckblock")
+    old = "1ROAD_deck_wiesloch_walldorf"
+    new = "1ROAD_deck_" + deck_mesh_name("wiesloch_walldorf")
+    meshes = kn5_read.read(src)[2]
+    targets = [m for m in meshes if m["name"].startswith((old, new))]
+    if not targets or len(old) != len(new):
+        raise ValueError("Parkdeck fehlt oder KN5-Namenslänge hat sich geändert")
+    if all(m["name"].startswith(new) for m in targets):
+        hd_export.copy(src, dst)
+        return
+    data = bytearray(src.read_bytes())
+    for m in targets:
+        name = m["name"].encode("ascii")
+        # Mesh-Header nach dem Namen: Kinderzahl, aktiv, drei Flags, Vertexzahl.
+        pos = m["vertex_offset"] - 12 - len(name)
+        if data[pos:pos + len(name)] != name or struct.unpack_from("<II", data, pos - 8) != (2, len(name)):
+            raise ValueError("Unerwartetes KN5-Format beim Parkdeck")
+        data[pos:pos + len(new)] = new.encode("ascii")
+    tmp = dst.with_suffix(".kn5.parkdeck-neu")
+    with tmp.open("xb") as stream:
+        stream.write(data)
+    tmp.replace(dst)
+
+
 def add_decks(k, ke, kn, ground, cand, terrain_mat, to_ac, road_uv, lod_out):
     """Platte, Rand und Aufbauten der Decks dieser Kachel. -> Statistik."""
     out = {}
     e0, n0 = ke * 1000, kn * 1000
     for d in _decks_in(ke, kn):
         name, cfg = d["name"], DECKS[d["name"]]
+        mesh_name = deck_mesh_name(name)
         # Platte: ebenerdige Straßen (Anschluss der Busausfahrt) ausnehmen, sonst liegen zwei Beläge übereinander
         gr = [r["line"].buffer(r["w"] / 2 - 0.3, cap_style="flat") for r in cand
               if not r["bridge"] and r["line"].distance(d["poly"]) < 1.0]
@@ -199,8 +242,8 @@ def add_decks(k, ke, kn, ground, cand, terrain_mat, to_ac, road_uv, lod_out):
         else:
             uv, mat = (V - [e0, n0]) / road_uv, "road"
         nrm = np.tile(np.float32([0, 1, 0]), (len(P), 1))
-        k.add_mesh(f"1ROAD_deck_{name}", P, T, mat, normals=nrm, uv=uv.astype(np.float32), lod_out=lod_out,
-                   cast_shadows=True, group=f"1ROAD_deck_{name}")
+        k.add_mesh(f"1ROAD_deck_{mesh_name}", P, T, mat, normals=nrm, uv=uv.astype(np.float32), lod_out=lod_out,
+                   cast_shadows=True, group=f"1ROAD_deck_{mesh_name}")
         # Rand: offen, wo eine Straße (Rampe, Ausfahrt) über die Kante führt und wo das Gelände auf Deckhöhe liegt
         edge = poly.boundary
         cut = [r["line"].buffer(r["w"] / 2 + 0.7) for r in cand
@@ -226,9 +269,9 @@ def add_decks(k, ke, kn, ground, cand, terrain_mat, to_ac, road_uv, lod_out):
         if tris:
             W = np.array(tris)
             Pw = to_ac(W[:, 0], W[:, 1], W[:, 2])
-            k.add_mesh(f"1WALL_deck_{name}", Pw, np.arange(len(Pw)).reshape(-1, 3), "concrete",
+            k.add_mesh(f"1WALL_deck_{mesh_name}", Pw, np.arange(len(Pw)).reshape(-1, 3), "concrete",
                        uv=(np.array(uvs) / 3.0).astype(np.float32), lod_out=lod_out, cast_shadows=True,
-                       group=f"1WALL_deck_{name}")
+                       group=f"1WALL_deck_{mesh_name}")
         # Aufbauten: Kasten aus dem Oberflächenmodell (Wände + Deckel), fest
         bt = []
         for ring, ztop in d["boxes"]:
@@ -246,9 +289,9 @@ def add_decks(k, ke, kn, ground, cand, terrain_mat, to_ac, road_uv, lod_out):
         if bt:
             W = np.array(bt)
             Pw = to_ac(W[:, 0], W[:, 1], W[:, 2])
-            k.add_mesh(f"1WALL_deckbox_{name}", Pw, np.arange(len(Pw)).reshape(-1, 3), "concrete",
+            k.add_mesh(f"1WALL_deckbox_{mesh_name}", Pw, np.arange(len(Pw)).reshape(-1, 3), "concrete",
                        uv=np.column_stack([(W[:, 0] + W[:, 1]) / 3.0, W[:, 2] / 3.0]).astype(np.float32),
-                       lod_out=lod_out, cast_shadows=True, group=f"1WALL_deckbox_{name}")
+                       lod_out=lod_out, cast_shadows=True, group=f"1WALL_deckbox_{mesh_name}")
         out[f"deck_{name}"] = len(T)
     return out
 
