@@ -1,6 +1,6 @@
 """Ausstattungsdaten Nord + hessischer Altgebiet-Rand.
 
-Ursache (belegt, build/maengel_rest/nord/analyse.log): details.py, zaeune.py und benches.py lesen in scan() nur den
+Ursache: details.py, zaeune.py und benches.py lesen in scan() nur den
 Karlsruhe-Extrakt im Rechteck E 457–495 / N 5452–5486 (Bestand: 0 Einträge nördlich N 5 486 000), zaeune.scan
 zusätzlich nur Wege, die GANZ im Rechteck liegen; ausstattung_ost.py nimmt nur Blöcke ab E 495. Deshalb fehlten
   - in den 14 Nord-Blöcken (config.NORD_BLOCKS) alle Haltestellen, Poller, Tore, Zäune, Mauern, Hecken, Bänke,
@@ -38,11 +38,11 @@ PBFS = [OSM_DIR / "karlsruhe-regbez.osm.pbf", BUILD / "bonfeld" / "stuttgart-reg
         BUILD / "ost2" / "hessen.osm.pbf"]
 E_WEST = 495                    # östlich davon: ausstattung_ost.py
 INNEN = 3.0                     # m nach innen am Kartenaußenrand
-# Prüfung 17.12. (pruefung_nord.py): Tor an Einmündung, Flügel ragen in die Fahrbahn Suezkanalweg (Weinheim);
+# Tor an Einmündung, Flügel ragen in die Fahrbahn Suezkanalweg (Weinheim);
 # Tor auf Treppe, 1,6 m unter der gebauten Oberfläche
 # Bänke mit OSM-Richtung, deren Sitzfläche in die Fahrbahn ragt (Bachgasse/Kirchengasse Hemsbach, Laudenbach-Nord)
 AUSLASSEN = {2665212274, 3191414171, 1931361566, 12186769586, 1362336467}
-# Prüfung 17.12. (build/maengel_rest/nord/hoehen_ids.py): gesetzte Höhe (DGM + gehweg_dz) > 0,5 m über bzw. unter der
+# Gesetzte Höhe (DGM + gehweg_dz) > 0,5 m über bzw. unter der
 # gebauten Oberfläche in build/kn5 (Bahnhof Weinheim, Plätze, Böschungen) -> nicht bauen
 AUSLASSEN_HOEHE = {
     16712922, 271678857, 528320567, 614709858, 769067175, 1018835406, 1039343917, 1098311164, 1280053886,
@@ -74,7 +74,7 @@ def laden_nord(name):
 
 def hoehe(name, x, y, z):
     """Höhen einzelner Punkte auf die GEBAUTE Oberfläche (hoehe_korr.pkl:
-    {name: [(E, N, z)]}, erzeugt von build/restmaengel/hoehen.py). Punkte ohne Eintrag bleiben unverändert."""
+    {name: [(E, N, z)]}). Punkte ohne Eintrag bleiben unverändert."""
     d = os.environ.get("AUSSTATTUNG_SAMMELN")
     if d:
         np.save(Path(d) / f"punkte_{name}.npy", np.column_stack([x, y, z]))

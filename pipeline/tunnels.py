@@ -162,8 +162,7 @@ def init(roads):
 
 HOUSE_PORTAL = {24635973}   # nur hier geprüft (allgemein hätte es u. a. die Westtangente Weinheim verlängert)
 
-# Das DGM hat über der Unterführung
-# nur einen ~30 m breiten Dammrücken; das Gütergleis 146721841 quert die Straße 1,5 m vor dem Ostportal (s 9,5, Portal s 8,0)
+# L 527: Das DGM hat über der Unterführung nur einen ~30 m breiten Dammrücken; das Gütergleis 146721841 quert die Straße 1,5 m vor dem Ostportal (s 9,5, Portal s 8,0)
 # und lag dort mit dem Schotterband über der offenen Zufahrt (DGM-Kerbe bis 151,1 statt 154,0 m). Bei den Ausnahme-Tunneln
 # reicht die Bedeckung jetzt mindestens so weit, wie Gleise samt Schotter + GLEIS_RAND über dem Straßenquerschnitt liegen.
 GLEIS_RAND = 1.0     # m über den Schotterfuß (rails.BALLAST_BOT) hinaus
@@ -207,8 +206,7 @@ def _unter_gleisen(xy, s, clear, cov, r):
 
 
 def _under_buildings(xy, s, clear, cov, reach=12.0):
-    """Steht ein
-    LoD2-Haus über dem Einschnitt direkt vor der Röhre, beginnt die Bedeckung schon unter dem Haus (sonst offener Graben
+    """Steht ein LoD2-Haus über dem Einschnitt direkt vor der Röhre, beginnt die Bedeckung schon unter dem Haus (sonst offener Graben
     unter dem Haus, Blick nach oben ins Hausinnere). Nur Stationen im Einschnitt, höchstens `reach` m vor der Röhre."""
     if not cov.any():
         return cov
@@ -239,8 +237,7 @@ def _in_house(x, y):
 
 
 def adjust_building(ke, kn, b):
-    """LoD2-Wände, die quer durch die
-    Fahrbahn eines Tunnelwegs (Röhre oder offene Zufahrt) bis zum Boden reichen, bekommen eine Öffnung in Röhrenhöhe –
+    """LoD2-Wände, die quer durch die Fahrbahn eines Tunnelwegs (Röhre oder offene Zufahrt) bis zum Boden reichen, bekommen eine Öffnung in Röhrenhöhe –
     die Hausfassade bleibt darüber als Sturz stehen (Haus sitzt auf dem Portal), Kollision folgt den Dreiecken."""
     if not _INFO or not len(b["walls"]):
         return b
@@ -363,8 +360,7 @@ def roof_z(x, y):
 
 
 def far_cap(x, y, grid):
-    """Die Fernstufe der Blöcke
-    (build.add_far_block, 25-m-Raster, nahe offener Straßen aufs Geländeminimum gedrückt) lief am Hang quer durch die
+    """Die Fernstufe der Blöcke (build.add_far_block, 25-m-Raster, nahe offener Straßen aufs Geländeminimum gedrückt) lief am Hang quer durch die
     Röhre (gemessen 0,2–5,5 m über der Fahrbahn auf 250–885 m) und ist ab 450 m zur Blockmitte sichtbar.
     -> (Maske im Korridor der bedeckten Stücke, Höchsthöhe dort = Tunnelfahrbahn − 1,5 m): Fernstufe liegt unter der Röhre."""
     x, y = np.asarray(x, float), np.asarray(y, float)
@@ -434,8 +430,7 @@ FLARE = 6.0               # m: Länge der Aufweitung von der Röhrenbreite auf d
 
 def _flare_extra(wid):
     """Je Station des Wegs zusätzlicher Halbbreiten-Zuschlag (0..SHOULDER) im offenen Stück vor einem Portal.
-    Die Stützmauer des offenen
-    Stücks stand an der Fahrbahnkante, 0,9 m innerhalb der Röhrenwand -> stumpfe Kante quer zur Fahrt. Jetzt läuft die
+    Die Stützmauer des offenen Stücks stand an der Fahrbahnkante, 0,9 m innerhalb der Röhrenwand -> stumpfe Kante quer zur Fahrt. Jetzt läuft die
     Mauer über FLARE m schräg von der Röhrenwand auf die Fahrbahnkante, die Fahrbahn wird bis an sie verbreitert."""
     d = _INFO[wid]
     s = d["s"]
@@ -447,8 +442,7 @@ def _flare_extra(wid):
             room = end if sgn < 0 else s[-1] - end
             if room < 0.5:
                 continue
-            # immer über FLARE m
-            # auslaufen – ist das offene Stück kürzer (Einfahrt: 2 m bis 35010600), setzt portal_flares() den Rest
+            # Immer über FLARE m auslaufen – ist das offene Stück kürzer (Einfahrt: 2 m bis 35010600), setzt portal_flares() den Rest
             # entlang der Fortsetzung an; vorher lief der Keil auf 2 m aus und Gelände füllte Bankett/Portalmund
             u = (s - end) * sgn                      # Abstand vom Portal ins offene Stück
             m = (u >= -0.01) & (u <= FLARE)
@@ -618,8 +612,7 @@ def _other_z(o, pt):
 
 
 def _wing_limits(r, c, n0, z0, half, wing):
-    """Portalflügel enden vor
-    anderen Fahrbahnen gleicher Höhe. Bei getrennten Richtungsfahrbahnen (B 535 Schwetzingen, ~10 m Achsabstand)
+    """Portalflügel enden vor anderen Fahrbahnen gleicher Höhe. Bei getrennten Richtungsfahrbahnen (B 535 Schwetzingen, ~10 m Achsabstand)
     liegen die Portale versetzt – der 4-m-Flügel der einen Röhre stand quer auf der Nachbarfahrbahn bzw. in deren
     Röhre. Ausgenommen: r selbst und Wege durch die Portalmitte (eigene Fortsetzung). -> [links, rechts]"""
     lim = [wing, wing]
@@ -644,7 +637,7 @@ def _wing_limits(r, c, n0, z0, half, wing):
 
 
 def _wing_stufe(r, c, n0, z0, half, lim, top):
-    """höher liegende Straßen neben dem Portal (Rampe B 36, Zollhofstraße Ludwigshafen): der Flügel
+    """Höher liegende Straßen neben dem Portal (Rampe B 36, Zollhofstraße Ludwigshafen): der Flügel
     reicht dort nur bis knapp unter deren Fahrbahn statt als Wand darüber hinaus. -> je Seite (Abstand, Höhe) oder None"""
     out = [None, None]
     P = shapely.Point(c)
@@ -667,8 +660,7 @@ def _wing_stufe(r, c, n0, z0, half, lim, top):
 
 
 def _stoss(enden, i):
-    """Setzt am Ende i eine andere
-    Röhre den Tunnel fort (OSM teilt den Tunnel in mehrere Wege)? Dann (halbe Breite, Scheitelhöhe) des Nachbarn, sonst None."""
+    """Setzt am Ende i eine andere Röhre den Tunnel fort (OSM teilt den Tunnel in mehrere Wege)? Dann (halbe Breite, Scheitelhöhe) des Nachbarn, sonst None."""
     xy, z, nrm, half, sec, at_start = enden[i][:6]
     k = 0 if at_start else -1
     p, t = np.asarray(xy[k], float), (xy[0] - xy[1] if at_start else xy[-1] - xy[-2])      # t zeigt aus der Röhre heraus

@@ -203,7 +203,7 @@ REFINE_DEV_HW = {"motorway", "motorway_link", "trunk", "trunk_link", "primary", 
 
 def _refine_zone(cand, R):
     """Fahrbahnen der klassifizierten Straßen (ohne Brücken/Tunnel) innerhalb des Belags – nur dort wird nachverdichtet
-    (Wohn-/Wirtschaftswege am Hang: dort weicht schon das geglättete Profil vom Gelände ab, Gaisbergweg 2.12.)."""
+    (Wohn-/Wirtschaftswege am Hang: dort weicht schon das geglättete Profil vom Gelände ab, z. B. Gaisbergweg)."""
     g = [r["line"].buffer(r["w"] / 2, cap_style="flat") for r in cand
          if r["hw"] in REFINE_DEV_HW and not r["bridge"] and not r.get("tunnel")]
     if not g or R.is_empty:
@@ -254,7 +254,7 @@ def _refine_dev(V, T, R, road_z):
     det = np.where(np.abs(det) < 1e-9, 1e-9, det)
     ga = ((Zb - Za) * (Pc[:, 1] - Pa[:, 1]) - (Zc - Za) * (Pb[:, 1] - Pa[:, 1])) / det
     gb = ((Zc - Za) * (Pb[:, 0] - Pa[:, 0]) - (Zb - Za) * (Pc[:, 0] - Pa[:, 0])) / det
-    # 2.12. (Gegenprüfung): road_z ist auf steilen Straßen leicht treppig und hat schmale Dellen an Einmündungen; ein
+    # road_z ist auf steilen Straßen leicht treppig und hat schmale Dellen an Einmündungen; ein
     # Zusatzpunkt übernähme sie (25 neue Stufen 7–10 cm). Daher nur BREITE Abweichungen: am Punkt und 1 m daneben in
     # allen vier Richtungen > REFINE_DEV mit gleichem Vorzeichen.
     devs = []
@@ -550,8 +550,8 @@ def build_tile(ke, kn, roads, tree, k):
         # Portale + Einschnitte: Gelände bleibt auf DGM-Höhe, Lücke schließen Portal/Stützmauern (tunnels.py)
         near = shapely.contains_xy(tzone, V[:, 0], V[:, 1]) & in_road & (zg - z > tunnels.CUT_MIN)
         zt = np.where(near, zg, z)
-        # auch die Fahrbahn-Endpunkte auf der Portallinie (nur fürs Gelände) – sonst hing vom Fahrbahnende
-        # eine schräge Geländehaut ins Röhreninnere (Gaisberg West: „Textur … steht in den Tunnel rein“)
+        # Auch die Fahrbahn-Endpunkte auf der Portallinie (nur fürs Gelände) – sonst hing vom Fahrbahnende
+        # eine schräge Geländehaut ins Röhreninnere (Gaisberg West)
         inc = (shapely.contains_xy(tcov.buffer(0.3), V[:, 0], V[:, 1]) &
                (~in_road | shapely.contains_xy(tcov.buffer(0.05), V[:, 0], V[:, 1]))) if not tcov.is_empty else np.zeros(len(V), bool)
         if inc.any():                     # Gelände nie unter das Röhrendach
@@ -576,7 +576,7 @@ def build_tile(ke, kn, roads, tree, k):
 
     # Luftbild-Textur
     img = _dop_image(ke, kn)
-    # in freigegebenen Pilotkacheln Grünflächen am Straßenrand detaillieren.
+    # In vier Pilotkacheln Grünflächen am Straßenrand detaillieren.
     if (ke, kn) in {(479, 5472), (480, 5472), (479, 5473), (480, 5473)}:
         from roadside_grass import apply as roadside_grass
         img = roadside_grass(img, ke, kn, cand)
@@ -731,7 +731,7 @@ def build_tile(ke, kn, roads, tree, k):
         # (tunnels.MIN_LEN_AUSNAHME) nie unter dem Röhrendach – am Portal lief das Schotterband sonst mit dem geglätteten
         # Dammhang bis 0,9 m über die Tunnelfahrbahn in die Röhre. Andere Tunnel unverändert.
         # Auch road_z: rails.add_rails drückt Schotter im Fahrbahnpolygon (Zufahrt am Portal) auf road_z - 0,25.
-        # dazu Kronenhöhe der Gleise in der Zone (_gleis_krone): glatt statt DGM-Kerbe.
+        # Dazu Kronenhöhe der Gleise in der Zone (_gleis_krone): glatt statt DGM-Kerbe.
         _rf, _rz = roadf, road_z
         _gk = _gleis_krone(tb, roadf)
         _az = _gk[0] if _gk is not None else shapely.Polygon()
@@ -791,16 +791,15 @@ def build_tile(ke, kn, roads, tree, k):
 
 
 CURB_H = 0.06             # halbe Bordsteinhöhe
-# CURB_FLAT=1 legt die
-# Gehwege auf Fahrbahnhöhe und lässt den Bordstein weg; der Rinnstein-Streifen bleibt als Sichtkante.
-# nach Test: „Eben behalten“ -> Standard an; CURB_FLAT=0 baut wieder mit Bordstein (6 cm).
+# CURB_FLAT=1 legt die Gehwege auf Fahrbahnhöhe und lässt den Bordstein weg; der Rinnstein-Streifen bleibt als Sichtkante.
+# Standard: an; CURB_FLAT=0 baut wieder mit Bordstein (6 cm).
 CURB_FLAT = __import__("os").environ.get("CURB_FLAT", "1") == "1"
 if CURB_FLAT:
     CURB_H = 0.0
 SIDEWALK_FLAT_MAX = 0.8   # Gehweg eben, wenn das Gelände an ihm höchstens so weit abweicht (m)
 SIDEWALK_FLAT_W = 6.0     # nur bis so weit von der Bordkante (große Plätze behalten ihr Gefälle)
 SIDEWALK_BLEND = 4.0     # Gelände dahinter auf so viel m an die ebene Gehweg-Außenkante anblenden
-# Dort liegt das Gelände an der Gehweg-Außenkante
+# Bachweg-Südostecke: Das Gelände liegt an der Gehweg-Außenkante
 # 0,9–1,9 m über Bord (Widerlager/Ladenfront) -> SIDEWALK_FLAT_MAX griff nicht, der Gehweg lief als Schräge hinauf.
 # Je Stelle (E, N, Radius, größter Unterschied, z_flat höchstens) eben bis zu diesem Unterschied; z_flat-Grenze hält
 # die obere Ebene (B 37, 122,8) heraus.
@@ -910,7 +909,7 @@ def _gehweg_kante_hoch(ke, kn, V, T, attr, cand, road_z, z_side=None):
 
 
 def _gehweg_kante_tief(T, attr, hi, zone_t, z_side, in_road, nah_t=None):
-    """tiefere Gehwegdreiecke in der Zone (Bachweg u. a.), die mit einem Eckpunkt am Fahrbahnrand der
+    """Tiefere Gehwegdreiecke in der Zone (Bachweg u. a.), die mit einem Eckpunkt am Fahrbahnrand der
     oberen Straße hängen: dieser Eckpunkt kommt auf die Höhe der übrigen Ecken (eigene Eckpunkte), am Fahrbahnrand
     entsteht eine Wand. -> (Dreiecksmaske, Höhen je Dreiecksecke (n,3), Wand-Punkte, Wand-Dreiecke) oder None."""
     lo = zone_t & (attr == 2) & ~hi
@@ -939,7 +938,7 @@ def _gehweg_kante_tief(T, attr, hi, zone_t, z_side, in_road, nah_t=None):
 
 
 def _gehweg_kante_wand(ke, kn, V, T, attr, hi, zhi, z_ter, z_side, in_road):
-    """senkrechte Wände an den freien Kanten der oberen Gehwegteile (von zhi bis zur tieferen Fläche:
+    """Senkrechte Wände an den freien Kanten der oberen Gehwegteile (von zhi bis zur tieferen Fläche:
     unterer Gehweg bzw. Gelände) -> (Punkte UTM+z, Dreiecke) oder None."""
     from collections import Counter
     e0, n0 = ke * 1000, kn * 1000
@@ -981,7 +980,7 @@ def _clean(g, min_area):
 
 
 # Der 2,2 m breite Gehweg ist seit CURB_FLAT eben und sieht aus wie Fahrbahn; an der L 596 stehen 63 Häuser 0,3–1,1 m
-# darin, eines (Peterstaler Straße, E481899 N5474905) 1,0 m in der Fahrbahn selbst (Messung build/perf/parkplatz/zs_cmp.py).
+# darin, eines (Peterstaler Straße, E481899 N5474905) 1,0 m in der Fahrbahn selbst.
 # Jetzt endet der Gehweg HAUS_FREI m vor jeder Hauswand (LoD2-Gebäude 31001_*), und an den Häusern aus HAUS_ENGSTELLEN
 # weicht auch die Fahrbahn zurück (Engstelle wie in echt). Wirkt in jedem Block ab seinem nächsten Bau.
 HAUS_FREI = 0.3
@@ -1017,7 +1016,7 @@ def _haus_daecher(ke, kn):
             eng = np.zeros(len(c), bool)
             for e, n, rad in HAUS_ENGSTELLEN:
                 eng |= np.hypot(c[:, 0] - e, c[:, 1] - n) < rad
-            for g in _engstellen_liste().get((ke, kn), ()):       # kartenweite Auswahl (build/perf/haeuser_fahrbahn.py)
+            for g in _engstellen_liste().get((ke, kn), ()):       # kartenweite Auswahl
                 if g < len(eng):
                     eng[g] = True
             P = shapely.polygons(b["roofs"][:, :, :2])
@@ -1061,8 +1060,8 @@ def _haeuser_frei(ke, kn, R, S):
 # 30215356 und Sophie-Berlinghof-Platz 24485185 auf die Mühltalstraße zu. Der Belag ist die Vereinigung der 5,6-m-Bänder;
 # das spitze Dreieck zwischen Waldweg, Sophie-Berlinghof-Platz und Mühltalstraße (60 m², Inkreis 3,2 m) und der Zwickel
 # Bergstraße/Waldweg sind ganz Gehweg (Puffer w/2 + 2,2 m) und reichen mit ihren Spitzen bis an die Achsen. Zwischen
-# der Gabel (12,8 m breit) und der Mündung (19 m) bleibt ein 10 m langer Hals von 5,6 m zwischen zwei Gehwegspitzen
-# (Messung build/perf/waldweg/). Wie ecken.py (Mühlingstraße/B 3): die einspringenden Ecken mit Radius r ausrunden
+# der Gabel (12,8 m breit) und der Mündung (19 m) bleibt ein 10 m langer Hals von 5,6 m zwischen zwei Gehwegspitzen.
+# Wie ecken.py (Mühlingstraße/B 3): die einspringenden Ecken mit Radius r ausrunden
 # (Bänder schließen +r/−r) und als Zusatzbelag in Rfull geben -> Fahrbahn wird nur breiter, Gehweg und Bordstein
 # folgen dem Bogen, das Dreieck bleibt als kleiner Gehweg-/Baumplatz (~36 m², wie im Luftbild). Häuser (LoD2) + HAUS_FREI
 # bleiben frei. MUENDUNG_ECKEN_AN = False -> Ergebnis wie vorher.
@@ -1132,8 +1131,8 @@ def sidewalk_polygon(cand, tb, Rfull):
 # gepuffert mit runden Enden (Radius w/2 + SIDEWALK_W). Läuft die Ortslagengrenze an der Fahrbahnachse entlang oder
 # streift sie einen Weg nur (Waldweg 44829790/44860717 am oberen Ende, E478636 N5475446 und E478650 N5475468–488),
 # bleiben 0–10 m kurze Schnittstücke übrig; ihr Puffer ergibt beidseits der Fahrbahn einzelne Gehweg-Kleckse von rund
-# 10 m Länge mitten im Grünen. Kartenweit 331 solcher Stücke in 122 Blöcken (Zählung
-# build/perf/waldweg/zaehlen.py, Liste bloecke_kleckse.txt). Mit Schalter an entfallen reine Berührpunkte und Kleckse: zusammenhängende Gruppen kurzer
+# 10 m Länge mitten im Grünen. Kartenweit 331 solcher Stücke in 122 Blöcken.
+# Mit Schalter an entfallen reine Berührpunkte und Kleckse: zusammenhängende Gruppen kurzer
 # Schnittstücke (je Stück beide Enden höchstens GEHWEG_KLECKS_RAND m vom Ortslagenrand, nicht am Kachelzuschnitt), die
 # zusammen kürzer als GEHWEG_KLECKS_MAX sind und kein anderes Gehwegstück berühren. Was an einen durchgehenden Gehweg
 # anschließt (kurze Wege an Kreuzungen, in viele kurze OSM-Wege zerlegte Randstraßen), bleibt. Fahrbahn unverändert.
@@ -1227,7 +1226,7 @@ GUTTER_W = 0.65          # m Schmutzstreifen auf der Fahrbahn neben dem Bordstei
 
 
 def gutter_faces(V, T, attr, zr):
-    """transparenter Schmutzstreifen (Rinnstein) entlang der Bordsteinkanten, knapp über der Fahrbahn."""
+    """Transparenter Schmutzstreifen (Rinnstein) entlang der Bordsteinkanten, knapp über der Fahrbahn."""
     e = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
     a = np.tile(attr, 3)
     key = np.sort(e, axis=1)
@@ -1795,7 +1794,7 @@ def _lod2_bridge_mask(ke, kn, b):
     """LoD2 führt manche Brücken als gewöhnliches Gebäude (31001_9998/_2000). In Hirschhorn
     stand so eine Wand 0,5 m hoch quer über der Schönbrunner Straße (Brücke 353671944). Gebäude dieser Funktionen, deren
     Grundriss zu >= 60 % im Korridor einer OSM-Brücke liegt (halbe Breite + 2 m) UND eine Fahrbahn berührt, entfallen –
-    Deck, Brüstung und Pfeiler baut bridges.py. Prüfung über alle Kacheln am 2.12.: trifft nur dieses eine Gebäude."""
+    Deck, Brüstung und Pfeiler baut bridges.py. Über alle Kacheln geprüft: trifft nur dieses eine Gebäude."""
     global _LBR
     nb = len(b["centers"])
     mask = np.zeros(nb, bool)
@@ -2365,7 +2364,7 @@ def add_bridge(k, w, deck_w, e0, n0, deck_mat, tag, deck_physics=True, zfun=None
             length = underpass_auto.slab_length(w["id"], length)
             d = d / max(np.linalg.norm(d[:2]), 1e-9) * length
             d[2] = np.clip(d[2], -0.25, 0.25)
-            # fällt die Zufahrt steiler ab als die Platte, ragte deren Ende als Stufe über die Fahrbahn
+            # Fällt die Zufahrt steiler ab als die Platte, ragte deren Ende als Stufe über die Fahrbahn
             # (Alte Brücke Süd 37 cm). Dann endet die Platte 12 cm unter dem Profil der Zufahrt (deren Rand liegt durch Quergefälle tiefer).
             zr = bridges.approach_z(w, not flip, length)
             if zr is not None and l0[2] + d[2] - zr > 0.08:
@@ -2584,8 +2583,8 @@ def add_far_block(k, ke, kn, drop=None, name=None, lod_in=None):
                 rr = np.clip(np.rint(f.ytop - gy.ravel() - 0.5).astype(int), 0, lo.shape[0] - 1)
                 zmin = lo[rr, cc] - 1.0
                 gz = np.where(m & (zmin < gz), zmin, gz)
-    # Die Kronen-Anhebung lag über 95 % der Feld-/Waldwege (bis 27 m, Messung
-    # build/perf/far_wege.py). Asphaltierte Wege (grade1 / fester Belag, gebaut als 1ROAD_trk) bekommen dieselbe Schneise
+    # Die Kronen-Anhebung lag über 95 % der Feld-/Waldwege (bis 27 m).
+    # Asphaltierte Wege (grade1 / fester Belag, gebaut als 1ROAD_trk) bekommen dieselbe Schneise
     # wie Straßen; Schotterwege bleiben unter den Kronen (sonst wäre der Fernwald voller Schneisen).
     ttree, tlines, tasph = _tracks()
     if ttree is not None:
@@ -2600,8 +2599,8 @@ def add_far_block(k, ke, kn, drop=None, name=None, lod_in=None):
                 zmin = lo[rr, cc] - 1.0
                 gz = np.where(wm & (zmin < gz), zmin, gz)
                 m = wm if m is None else (m | wm)
-    # befestigte Zusatzflächen (Parkplätze, Wendeflächen – _paved_extra_for) lagen im Wald bis 22 m
-    # unter der Kronen-Anhebung (Königstuhl/Klingenteich, Messung build/perf/far_wo.py) -> wie Straßen freistellen.
+    # Befestigte Zusatzflächen (Parkplätze, Wendeflächen – _paved_extra_for) lagen im Wald bis 22 m
+    # unter der Kronen-Anhebung (Königstuhl/Klingenteich) -> wie Straßen freistellen.
     pv = _paved_extra_for(box(e0, n0, e0 + 2000, n0 + 2000).buffer(60))
     if pv is not None and not pv.is_empty:
         pm = shapely.contains_xy(pv.buffer(FAR_GRID * 1.5), gx.ravel(), gy.ravel())

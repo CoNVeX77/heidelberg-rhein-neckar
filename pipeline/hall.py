@@ -1,7 +1,6 @@
 """Hall in Tunneln und Unterführungen.
 
-Die Strecke hatte keine Hallzonen – Motor klang im
-Tunnel wie im Freien. AC kennt Hallzonen in `<layout>/data/audio_sources.ini`: `[REVERB_n]` mit NODE = Dummy-Knoten
+Die Strecke hatte keine Hallzonen – der Motor klang im Tunnel wie im Freien. AC kennt Hallzonen in `<layout>/data/audio_sources.ini`: `[REVERB_n]` mit NODE = Dummy-Knoten
 (hier `AC_AUDIO_n` in `logic_<layout>.kn5`), voller Hall bis MINDISTANCE, ausgeblendet bis MAXDISTANCE (Kugel um den
 Knoten, FMOD-3D-Hall). Werte im CUSTOM-Preset in FMOD-Einheiten (ms, Hz, %, dB).
 

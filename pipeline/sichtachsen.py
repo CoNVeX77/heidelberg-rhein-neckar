@@ -1,7 +1,7 @@
 """Sichtschneisen.
 
-An der Straße „Auf dem Heiligenberg“ und am Chaisenweg lässt das Gelände den Blick zum Schloss frei
-(build/perf/sicht_schloss.py), aber
+An der Straße „Auf dem Heiligenberg“ und am Chaisenweg lässt das Gelände den Blick zum Schloss frei,
+aber
   - die Fernstufe (ab 450 m zur Blockmitte sichtbar, Wald um die Kronenhöhe angehoben) ragte bis 22 m in die Sichtlinie
     -> build.add_far_block lässt sie in der Schneise am Boden (maske),
   - die Bäume am Hang standen davor -> trees.tile_geometry lässt in einem schmalen Fächer nur Bäume stehen, deren

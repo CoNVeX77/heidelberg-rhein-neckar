@@ -1,7 +1,6 @@
 """Netze fertiger KN5-Dateien zusammenfassen.
 
-Anlass: Die Bildzeit wächst mit der
-GESAMTZAHL der Netze der Szene, auch wenn sie weit außer Sicht liegen (~0,3 µs je Netz und Bild; Layout heidelberg
+Anlass: Die Bildzeit wächst mit der GESAMTZAHL der Netze der Szene, auch wenn sie weit außer Sicht liegen (~0,3 µs je Netz und Bild; Layout heidelberg
 22.816 Netze 150 fps, komplett 44.105 Netze ~75 fps, beide offline). Die Objektdateien waren in 1-km-Zellen zerlegt
 (z. B. signs.kn5: 6.305 Netze à ~72 Dreiecke), die Blöcke je Material in vier Zellen.
 

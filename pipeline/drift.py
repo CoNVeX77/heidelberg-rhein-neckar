@@ -1,4 +1,4 @@
-"""Drift-Gelände am Hockenheimring
+"""Drift-Gelände am Hockenheimring.
 
 Ort: Mitte des großen Event-Parkplatzes nördlich von Hockenheim (OSM 26857867, eben ±0,2 m).
 - PAD: Asphaltfläche ~220 x 170 m -> data/osm/drift_paved.wkb (build._paved_extra_for baut sie als 1ROAD in Block 467_5464)

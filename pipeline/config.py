@@ -19,25 +19,21 @@ N_MIN, N_MAX = 5452, 5486
 ORIGIN_E = 476000.0
 ORIGIN_N = 5469000.0
 
-# Erweiterungen außerhalb des Rechtecks:
-# 2-km-Blöcke (Ost ungerade, Nord gerade) wie im LGL-Raster. Korridor A 6 folgt, sobald die Daten da sind.
+# Erweiterungen außerhalb des Rechtecks: 2-km-Blöcke (Ost ungerade, Nord gerade) wie im LGL-Raster.
 EXTRA_BLOCKS = [(505, 5450), (507, 5450),       # Bonfeld (Bad Rappenau)
                 # A-6-Korridor Sinsheim - Bad Rappenau (Route verlässt das Rechteck bei E 495033 N 5452571)
                 (495, 5450), (497, 5450), (499, 5450), (501, 5450), (503, 5450), (495, 5452), (497, 5452), (499, 5452)]
 # Nord-Erweiterung B 3 / A 5 Weinheim - Laudenbach.
-# Bis 18:15 nur mit der Umgebungsvariable AC_NORD=1 wirksam (Vorbereitung); seitdem fester Teil der Karte.
 NORD_BLOCKS = [(473, 5486), (475, 5486),                             # Lützelsachsen, A 5
                (471, 5488), (473, 5488), (475, 5488), (477, 5488),   # Weinheimer Kreuz, Weinheim, Burgen
                (473, 5490), (475, 5490), (477, 5490),                # Weinheim Nord, B 38 mit Saukopftunnel (Ostportal)
                (473, 5492), (475, 5492),                             # Sulzbach, Hemsbach, AS Hemsbach
                (473, 5494), (475, 5494),                             # Laudenbach
                (473, 5496)]                                          # B 3 / K 4229 bis zur Landesgrenze
-NORD_ACTIVE = True          # freigeschaltet 1.12.2026 18:15
+NORD_ACTIVE = True
 EXTRA_BLOCKS = EXTRA_BLOCKS + NORD_BLOCKS
 # Ost-Erweiterung Neckartal / Eberbach / badischer Odenwald.
-# VORBEREITUNG: zählt NUR mit der Umgebungsvariable AC_OST=1 (wie damals AC_NORD). Ohne sie ist config für alle
-# anderen Läufe unverändert (tiles_2km, tiles_1km, tile_exists, in_map, extra_boxes). Letzte Spalte E 507
-# (Genauigkeitsgrenze x <= 32768 m = E 508768). Übersicht build/ost/uebersicht.png, Skripte ost_*.py.
+# Letzte Spalte E 507 (Genauigkeitsgrenze x <= 32768 m = E 508768). Übersicht build/ost/uebersicht.png, Skripte ost_*.py.
 OST_BLOCKS = [(497, 5482),                                                       # B 45 bis zur Landesgrenze
               (497, 5480), (499, 5480), (501, 5480), (503, 5480), (503, 5482),   # L 2311 Ittertal, Gaimühle
               (495, 5478), (497, 5478), (499, 5478), (501, 5478), (503, 5478), (505, 5478),  # Eberbach, L 524, Katzenbuckel, Waldbrunn
@@ -45,7 +41,7 @@ OST_BLOCKS = [(497, 5482),                                                      
               (495, 5474), (497, 5474), (499, 5474), (501, 5474), (503, 5474), (505, 5474),  # L 595 Moosbrunn, Allemühl, Schollbrunn
               (495, 5472), (497, 5472), (499, 5472), (501, 5472), (503, 5472), (505, 5472),  # Krösselbach, Zwingenberg, L 634
               (497, 5470), (499, 5470), (501, 5470), (503, 5470), (505, 5470)]   # Schwanheim, L 590, Neckargerach, Guttenbach
-# Stufe 2 (nur Liste, noch nicht vorbereitet): übrige Blöcke E 495–507 / N 5452–5484
+# Stufe 2: übrige Blöcke E 495–507 / N 5452–5484
 OST_STUFE2 = [(e, n) for n in range(5452, 5486, 2) for e in range(495, 509, 2)
               if (e, n) not in OST_BLOCKS and (e, n) not in EXTRA_BLOCKS]
 import os as _os  # noqa: E402

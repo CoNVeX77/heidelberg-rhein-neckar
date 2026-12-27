@@ -1,5 +1,4 @@
-"""Randkacheln der Nord-Erweiterung (config.NORD_BLOCKS) an der hessischen Grenze ergänzen
-.
+"""Randkacheln der Nord-Erweiterung (config.NORD_BLOCKS) an der hessischen Grenze ergänzen.
 
 Nutzt die Funktionen aus nachbar_download.py / nachbar_bilder.py, aber mit EIGENER Bedarfsliste (nur Kacheln der
 Nord-Blöcke) – data/nachbar/bedarf.json und dop_neu.json der ersten Randaktion bleiben unberührt.

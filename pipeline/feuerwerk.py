@@ -1,6 +1,6 @@
 """Feuerwerk bei Nacht von der Alten Brücke.
 
-(wie bei der Heidelberger Schlossbeleuchtung).
+Vorbild: Feuerwerk der Heidelberger Schlossbeleuchtung.
 Nutzt das eingebaute CSP-Feuerwerk (extension/lua/fireworks/holidays). Dessen Standard-Einstellung ist
 „nur an Feiertagen“ (particles_fx.ini, BEHAVIOUR=2). Deshalb meldet das Streckenskript feuerwerk.lua seine
 Abschussorte bei Nacht über das Ereignis „csp.fireworksCustomEmit“ mit eigener Stärke an. So zündet es bei jedem
@@ -178,8 +178,7 @@ end)
 
 
 def write_lua(pos):
-    """Das eingebaute CSP-Feuerwerk spielt
-    Knall und Zischen selbst ab (fireworks_audio.lua) und lässt sich von der Strecke aus nicht stumm schalten; seine
+    """Das eingebaute CSP-Feuerwerk spielt Knall und Zischen selbst ab (fireworks_audio.lua) und lässt sich von der Strecke aus nicht stumm schalten; seine
     Leuchtteilchen (ac.Firework) stehen Track-Skripten nicht offen, und ac.Particles.Sparks ist aus der Ferne unsichtbar.
     Deshalb rechnet dieses Skript die Sterne selbst und zeichnet sie als leuchtende Scheiben (render.circle) – ohne Ton."""
     vs = ", ".join(f"vec3({x}, {y}, {z})" for x, y, z in pos)

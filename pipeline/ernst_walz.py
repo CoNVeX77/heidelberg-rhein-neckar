@@ -1,6 +1,6 @@
 """Ernst-Walz-Brücke Heidelberg als eigenes Modell nach dem Vorbild der Theodor-Heuss-Brücke.
 
-(= Ostseite).
+Abweichend vom Vorbild nur eine Treppe, auf der Ostseite zum Hauptbahnhof hin.
 
 Kein eigener Entwurf: Dieses Modul lädt den Quelltext von theodor_heuss.py, tauscht die Maße aus und führt ihn unter
 eigenem Namen aus (Netze `ewb_…`, Datei build/ernst_walz.kn5). Maße aus den Daten (Wegachsen, Oberflächenmodell DOM1,
@@ -66,8 +66,8 @@ T = (_B - A) / np.linalg.norm(_B - A)
 ]
 
 
-# --------------------------------------------------------------------------------------------------------------------.
-#  – Aussehen nach fünf Fotos (Nordufer, Uferweg, Skatepark; nur als Vorlage, keine Fototextur):
+# --------------------------------------------------------------------------------------------------------------------
+# Aussehen nach fünf Fotos (Nordufer, Uferweg, Skatepark; nur als Vorlage, keine Fototextur):
 #   - Überbau: grüner Stahl-Blechträger mit senkrechten Steifen unter einem hellen Betongesims (statt Betonkasten)
 #   - Pfeiler: glatte Betonscheiben im Fluss, oben flach unter den Trägern (keine Wandpfeiler mit Kopf, Schiefer, Granit)
 #   - keine Kanzeln, keine Pilzleuchten; Geländer überall hellgraues Stabgeländer; Masten hellgrau, etwa alle 25 m

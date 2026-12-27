@@ -1,7 +1,5 @@
 """Große Runde um die Karte auf bestehenden Straßen suchen.
 
-"gibt es an den Randgebieten Punkte, an denen sich eine Rundstrecke bilden lässt - wie eine große Runde um die
-Map, aber mit größtenteils bestehenden Straßen?"
 Verfahren: Straßengraph (ab Kreisstraße, Nebenstraßen mit Aufschlag), je Richtungssektor ein Knoten nahe am Kartenrand
 als Wegpunkt, dazwischen günstigste Wege mit Aufschlag für Abstand vom Kartenrand; Stichwege (hin und zurück auf
 derselben Straße) werden entfernt. Zusätzlich: Paare von Straßenenden am Rand, die ein kurzes neues Stück verbinden würde.

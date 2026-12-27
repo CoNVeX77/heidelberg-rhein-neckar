@@ -1,4 +1,4 @@
-"""Freigegebene Paket-10-Dateien für den regulären Neubau.
+"""Paket-10-Dateien für den regulären Neubau.
 Die geprüfte Ausgabe bleibt unabhängig von späteren Testläufen in build/paket10.
 """
 from pathlib import Path

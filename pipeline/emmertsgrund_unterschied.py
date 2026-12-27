@@ -75,8 +75,8 @@ def ferngelaende(live, ohne, mit, name):
 
 def unterschied(a, b, tol=TOL):
     """-> (nur a, nur b) als {Schlüssel: (Zeilen, Netz)}. Gleiches Merkmal reicht nicht: ein gespiegeltes oder gedrehtes Dreieck mit gleichem
-    Schwerpunkt und gleichen Seiten galt als altes und fehlte, das alte blieb stehen (Löcher im Belag, 24.12.). Deshalb zählen auch die Ecken
-    und an den Knoten mit ANBINDUNG gleich deren Höhe (gekipptes Dreieck mit gleichem Schwerpunkt, 25.12.)."""
+    Schwerpunkt und gleichen Seiten galt als altes und fehlte, das alte blieb stehen (Löcher im Belag). Deshalb zählen auch die Ecken
+    und an den Knoten mit ANBINDUNG gleich deren Höhe (gekipptes Dreieck mit gleichem Schwerpunkt)."""
     na, nb = {}, {}
     for k in sorted(set(a) | set(b)):                                   # feste Reihenfolge, sonst hängt die Datei am Hash-Startwert
         ta, tb = (x[k][0][:, :, :3] if k in x else np.zeros((0, 3, 3)) for x in (a, b))

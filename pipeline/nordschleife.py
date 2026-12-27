@@ -21,7 +21,7 @@ SICHT = {"nordschleife_strecke": 2500, "nordschleife_gelaende": 9000, "nordschle
 DETAILS_AN = True
 DETAILS = BUILD / "nordschleife_details" / "nordschleife_details.kn5"
 DETAILS_SICHT = 700                                                # m Abstand zum Rechteck der Objekte (größte Sichtweite 580)
-# Optische Pakete 2 und 3 aus nordschleife_bau/ausbau.py. Erst nach Freigabe mit make_track aktivieren.
+# Optische Pakete 2 und 3 aus nordschleife_bau/ausbau.py, getrennt schaltbar.
 ZUFAHRT_AN = True
 SICHERUNG_AN = True
 AUSBAU = BUILD / "nordschleife_ausbau"
@@ -36,7 +36,7 @@ CAMPING = UMFELD / "nordschleife_camping.kn5"
 UMGEBUNG = UMFELD / "nordschleife_umgebung.kn5"
 NACHT = UMFELD / "nordschleife_nacht.kn5"
 # Fernstufe des Geländes aus nordschleife_bau/gelaende_fern.py: gleiche Datei mit vereinfachten Netzen
-# ab 1500 m. Nahbereich und Physik unverändert. VERWORFEN nach Spieltest 19.12.2026, nicht einschalten:
+# ab 1500 m. Nahbereich und Physik unverändert. Verworfen, nicht einschalten:
 # Im Spiel wurden die Fernnetze (lod_in 1500) nie gezeichnet, das Gelände jenseits 1500 m fehlte (Ursache offen;
 # Flags und Bezugskugeln stimmen). Selbst ohne dieses Gelände blieb die Bildrate gleich (144 -> 142 FPS offline, 44
 # Blickrichtungen) - das Gelände ist hier nicht der Engpass, also auch mit Korrektur kein Gewinn.
@@ -129,7 +129,7 @@ def fern_zeilen():
     return [f"  {{ '{n}', {q[0]:.0f}, {q[1]:.0f}, {q[2]:.0f}, {q[3]:.0f}, {w} }}," for n, q, w in z]
 
 
-FARBE = (235, 60, 200)                                              # Runde in allen Karten (Spiel, Navi, ac-stats)
+FARBE = (235, 60, 200)                                              # Runde in allen Karten (Spiel, Navi, Dashboard)
 
 
 def linien():

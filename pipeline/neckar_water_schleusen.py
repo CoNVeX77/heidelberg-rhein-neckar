@@ -1,5 +1,5 @@
-"""Neckar-Überlagerung (neckar_water.kn5) über den Schleusenkammern aus schleusen.py nachführen
-. Läuft NACH neckar_water_wehr.py.
+"""Neckar-Überlagerung (neckar_water.kn5) über den Schleusenkammern aus schleusen.py nachführen.
+Läuft NACH neckar_water_wehr.py.
 Vorher lag die Überlagerung in den Kammern Heidelberg, Neckargemünd und Rockenau auf eigenen Höhen (102,4–128,8), bis 3,8 m
 über dem neuen Kammerwasser (schleusen.PEGEL). Jetzt: Dreiecke, die eine Kammer berühren, werden am Kammerumriss zerteilt;
 Teile in der Kammer bekommen PEGEL + UEBER, Teile außerhalb behalten ihre Höhe (baryzentrisch). Meshes ohne Kammerberührung

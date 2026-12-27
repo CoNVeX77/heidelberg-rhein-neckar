@@ -317,7 +317,7 @@ def kuppe_weg(a):
     na_=nd.grey_erosion(np.where(leer&np.isfinite(aus),aus,99.),footprint=np.ones((5,5)));na_=np.where(na_>90,-99.,na_)
     mehr=np.where(nd.binary_dilation(leer,nz_),np.where(fest_,RAND_MEHR,BANK),np.inf);OB=np.where(ra&np.isfinite(Ha),np.maximum(np.maximum(Ha+mehr,np.where(fest_,np.minimum(na_,Ha+BANK),-99.)),np.where(np.isfinite(O),O,-99.)),np.inf)
     rund=np.hypot(*np.ogrid[-4:5,-4:5])<=4.3;fb=dw.reshape(ok.shape)<=WB[jw.reshape(ok.shape)]/2+.2
-    # hand.json "kuppen_schaden" [E,N,Grenze]: dort darf an anderer Stelle etwas mehr als 6 cm Woelbung entstehen, weil der Live-Stand ein Vielfaches davon hat
+    # hand.json "kuppen_schaden" [E,N,Grenze]: dort darf an anderer Stelle etwas mehr als 6 cm Woelbung entstehen, weil der bisherige Stand ein Vielfaches davon hat
     sg_=next((z for x,y,z in json.loads((m.H/"hand.json").read_text()).get("kuppen_schaden",[]) if np.hypot(PT[:,0]+476000-x,5469000-PT[:,1]-y).min()<6),.022)
     # Guete: Ueberschuss ueber den Bestand, dazu halb, was die Woelbung ueber 4 cm bzw. ueber dem bisherigen Wert liegt
     gu=lambda c:c[0]+.5*max(0,c[1]-(zi or max(.04,min(w0[1],.06))))
@@ -332,7 +332,7 @@ def kuppe_weg(a):
         fest=ok&((e>=R)|(an&(rd==2)));r,it,offen=biegehaut(O if sn_ is None or rd==3 else O1,fest|~ok,np.where(ok,H,0.),ok,l*DS**4,schnitt=None if rd==3 else sn_,feder=an*2e-4 if rd==1 else None,ob=OB);u=np.where(ok,r-H,0);akt=ok&((u>.004)|(loch&(e<1)))&(fb|~(np.nan_to_num(r-Ha)>BREIT_MAX))&(fb|~loch|(not sm));lb,nn=nd.label(nd.binary_dilation(akt,iterations=2));akt&=np.isin(lb,np.setdiff1d(np.unique(lb[nah]),[0]))
         # bewertet wird die Oberflaeche, wie sie wirklich entsteht: Haut nur in den Zellen, die sie bekommt, sonst der Belag darunter
         F=np.where(akt,np.maximum(r,np.where(loch,-np.inf,H)),np.where(ok&~loch,H,np.nan));c=W(F);sc=schaden(F,Ha,lo,SR);kz_=(absatz(np.where(ok,F,aus))>ka)&nd.binary_dilation(akt,iterations=2)&~nd.binary_dilation(ok&~fb&(np.nan_to_num(r-Ha)>BREIT_MAX),iterations=4);kn=int(kz_.sum());br=np.where(ok&fb&D_(loch),r-Ha,0.);br=float(nd.grey_opening(np.nan_to_num(br),footprint=rund).max());lg.append((R,rd,*[round(x,3) for x in c],round(br,2),it,offen,round(sc[0],3),round(sc[1],3),sc[2],kn))
-        # .038 + .022: nirgends entstehen mehr als 6 cm neue Woelbung; Kantenzellen zaehlen am groben Raster, das Bankett kommt erst danach, deshalb bei sehr schlechtem Bestand etwas mehr Spielraum (Endmass: rand_tor.py)
+        # .038 + .022: nirgends entstehen mehr als 6 cm neue Woelbung; Kantenzellen zaehlen am groben Raster, das Bankett kommt erst danach, deshalb bei sehr schlechtem Bestand etwas mehr Spielraum
         if sc[0]>sg_ or sc[1]>.006 or sc[2]>2 or kn>(16 if w0[1]>.2 else 4):continue
         if br<BREIT_MAX and (best is None or gu(c)<gu(best[0])-(.001 if zi else .004)):best=(c,r,R,br,akt)
         if gu(c)<=(0 if zi else .003):

@@ -25,7 +25,7 @@ class _KN5(KN5):
 
 def merkmal(t):
     """Wie U.merkmal, dazu dritte Momente. Schwerpunkt und Seitenlängen allein unterscheiden ein Dreieck nicht von dem um seinen
-    Schwerpunkt um 180 Grad gedrehten: Im Raster der Fahrbahn galt so ein neues Dreieck als altes und fehlte (Löcher im Belag, 24.12.)."""
+    Schwerpunkt um 180 Grad gedrehten: Im Raster der Fahrbahn galt so ein neues Dreieck als altes und fehlte (Löcher im Belag)."""
     t = np.asarray(t, float)
     d = t - t.mean(1, keepdims=True)
     q = np.maximum((d ** 2).sum(-1).max(1), 1e-12)[:, None]

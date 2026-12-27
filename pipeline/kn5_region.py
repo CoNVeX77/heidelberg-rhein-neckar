@@ -1,7 +1,6 @@
 """Blockdateien zu Regionsdateien zusammenlegen.
 
-Anlass: Layout komplett lädt 347 volle Blöcke, jeder bringt dieselben ~48
-Materialien und Texturen mit (16.719 Materialien, davon ~2.000 verschieden). Layout heidelberg (56 Blöcke) läuft
+Anlass: Layout komplett lädt 347 volle Blöcke, jeder bringt dieselben ~48 Materialien und Texturen mit (16.719 Materialien, davon ~2.000 verschieden). Layout heidelberg (56 Blöcke) läuft
 offline mit ~120 fps, komplett mit ~70 – obwohl die Netze schon zusammengefasst sind (kn5_merge).
 
 Eine Regionsdatei enthält alle Blöcke einer 8-km-Kachel, die in GENAU denselben Layouts vorkommen. Texturen und

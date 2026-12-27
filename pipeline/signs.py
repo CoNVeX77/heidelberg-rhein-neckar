@@ -51,7 +51,7 @@ def sign_atlas():
     f = _font(72)
     tw = d.textlength("STOP", font=f)
     d.text((x0 + 128 - tw / 2, 90), "STOP", font=f, fill=(245, 245, 245))
-    # 2: Ampel (schmal, 96 breit): alle Lampen dunkel.: die leuchtenden Scheiben sind eigene Netze (ampeln.py)
+    # 2: Ampel (schmal, 96 breit): alle Lampen dunkel; die leuchtenden Scheiben sind eigene Netze (ampeln.py)
     x0 = 512
     d.rectangle([x0, 0, x0 + 95, 255], fill=(18, 18, 18))
     for k, col in enumerate(((70, 14, 12), (75, 56, 10), (12, 60, 28))):

@@ -1,4 +1,4 @@
-"""Freigaberegeln der P36/P37-Endstufe mit kleinen Ersatzdateien testen."""
+"""Prüfregeln der P36/P37-Endstufe mit kleinen Ersatzdateien testen."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest

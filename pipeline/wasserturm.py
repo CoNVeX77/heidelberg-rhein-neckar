@@ -1,7 +1,7 @@
 """Wasserturm Mannheim, schönere Fassung (wasserturm.kn5).
 Ersetzt den einfarbigen Drehkörper aus tuerme.py.
 
-Aufbau (Recherche 6.12.: 60 m hoch, Ø 19 m; Zwischenmaße aus Fotos geschätzt): Terrassensockel 0–5 m, Schaft aus
+Aufbau (60 m hoch, Ø 19 m; Zwischenmaße aus Fotos geschätzt): Terrassensockel 0–5 m, Schaft aus
 gelbem Sandstein mit 12 Achsen (Pilaster, Rundbogenfenster in zwei Reihen, gequaderter Fuß) bis 31 m, Gesims,
 Behältergeschoss mit Fensterkranz bis 40 m, Kranzgesims, kupfergrünes Kegeldach bis 50 m, Laterne, Spitze bis 60 m.
 Zum Friedrichsplatz (Osten) und zur Stadt (Westen) je eine Freitreppe auf den Sockel. Keine Figur, kein Wappen.

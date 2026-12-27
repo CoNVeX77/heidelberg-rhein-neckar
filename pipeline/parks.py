@@ -1,7 +1,6 @@
 """Parkanlagen aus OpenStreetMap: Wege, Spielplätze, Brunnen, Denkmäler, Papierkörbe, Zäune/Hecken/Mauern.
 
-Vorher: Parks waren nur Gelände
-mit Luftbild und Bäumen (Werderplatz sogar eine Asphaltfläche), Parkwege gab es nicht.
+Vorher: Parks waren nur Gelände mit Luftbild und Bäumen (Werderplatz sogar eine Asphaltfläche), Parkwege gab es nicht.
 
     python parks.py scan       # OSM-Extrakt lesen -> data/osm/parks.pkl (einige Minuten)
     python parks.py wege       # -> data/osm/park_paths.pkl (liest build._tracks(): Schotter-/Pflasterwege im Blockbau)

@@ -1,5 +1,5 @@
 """Was das Auto spuert: oberste Fahrbahnflaeche laengs jeder Brueckenspur, 60 m vor bis 60 m hinter dem Deck.
-Je Bruecke und Spur: groesste Woelbung auf 4 m Basis (y(s-4)-2y(s)+y(s+4), m) und groesster Sprung auf 0,5 m. Aufruf: xr_buckel.py <tri> -> buckel_<tri>.json"""
+Je Bruecke und Spur: groesste Woelbung auf 4 m Basis (y(s-4)-2y(s)+y(s+4), m) und groesster Sprung auf 0,5 m. Aufruf: buckel.py <tri> -> buckel_<tri>.json"""
 import sys,json,numpy as np,messen as m
 from multiprocessing import Pool
 def eine(i):

@@ -1,5 +1,4 @@
-"""Brückenübergänge glätten
-.
+"""Brückenübergänge glätten.
 
 Problem: chains.py glättet ein Profil nur INNERHALB eines Streckenzugs (zwischen zwei Kreuzungen). Am Zugende – oft
 genau am Brückenkopf, weil dort eine Nebenstraße einmündet – werden nur die Höhen angeglichen, nicht das Gefälle.
@@ -39,7 +38,7 @@ R_ZIEL = 1500.0         # m: Kuppen/Wannen mit kleinerem Halbmesser (10-m-Basis)
                         # über die durchgehende Linie hinweg ausgerundet (Schritt 2b)
 AUSRUNDEN_ALLE = False
 # Gezielt auszurundende Linien (Weg-IDs in Fahrtrichtung).
-# die Brücke selbst ist sanft (R > 2.300 m), eng war nur der Übergang am Südende in die Rampe der
+# Theodor-Heuss-Brücke: die Brücke selbst ist sanft (R > 2.300 m), eng war nur der Übergang am Südende in die Rampe der
 # Bismarckstraße (R ≈ 700 m, bei 150 km/h ein Viertel leichter).
 LINES = {
     "Theodor-Heuss-Brücke Süd -> Bismarckstraße": [254010816, 155204831, 1185407754, 61513843, 1030916968,

@@ -7,7 +7,7 @@ auf die Wand zielt, wie bei der echten Schlossbeleuchtung. Nur CSP-Abschnitte, k
     python schlosslicht.py          Wandflächen auswerten -> data/landmarks/schloss_heidelberg_lights.json
                                     + Draufsicht build/schlosslicht/plan.png
 make_track.write_ext_config hängt ext_config() an, sobald die JSON-Datei existiert.
-Helligkeit und Farbe: Konstanten unten (nach Rückmeldung aus dem Spiel anpassen).
+Helligkeit und Farbe: Konstanten unten (im Spiel abgestimmt).
 """
 import json
 import math
@@ -30,17 +30,17 @@ MIN_SPAN = 5.0                       # m Wandhöhe
 MIN_GAP = 14.0                       # m Mindestabstand zweier Strahler gleicher Richtung
 
 # Licht (CSP)
-COLOR = "1, 0.62, 0.30"              # warm wie Natriumdampf (7.12. wärmer, vorher 1, 0.74, 0.46)
-INTENSITY = 7.5                      # (16 -> 11.2), dann „noch dunkler und wärmer“ (-> 7.5)
+COLOR = "1, 0.62, 0.30"              # warm wie Natriumdampf (vorher 1, 0.74, 0.46)
+INTENSITY = 7.5                      # im Spiel abgestimmt (vorher 16, dann 11.2)
 SPOT = 110
 SPOT_SHARPNESS = 0.25
 FADE_AT = 2500                       # m: von der Altstadt und den Neckarbrücken aus sichtbar
 FADE_SMOOTH = 300
-# # Nachtprobe: CSP schaltet die Strahler zwischen 1450 und 1500 m Kameraabstand hart ab (FADE_AT hilft nicht), der
+# CSP schaltet die Strahler zwischen 1450 und 1500 m Kameraabstand hart ab (FADE_AT hilft nicht), der
 # Heiligenberg liegt 1520 m entfernt. Deshalb leuchtet das Scan-Material nachts zusätzlich schwach selbst (ksEmissive,
 # wird mit der Textur multipliziert, wirkt in jeder Entfernung; CONDITION NIGHT_SMOOTH -> tagsüber 0).
 # Geeicht im Spiel: 0.04 = weiß überstrahlt, 0.0012 zu dunkel, 0.004 passt zur angestrahlten Nahansicht.
-# Verworfen: Fernfassung mit LOD-Wechsel (lod_in/lod_out griff im Test nicht) – build/perf/schloss_fern_verworfen.kn5.
+# Verworfen: Fernfassung mit LOD-Wechsel (lod_in/lod_out griff im Test nicht).
 FERN_GLUT = 0.004
 FERN_FARBE = (255, 170, 95)
 

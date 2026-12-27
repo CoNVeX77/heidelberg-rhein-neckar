@@ -200,7 +200,7 @@ def register(roads):
 
 
 def stellplaetze():
-    """alle 99 Stellplätze als Startplätze [(p[E,N], z, Kurs °)], Wagen mit der Front zur Fahrgasse.
+    """Alle 99 Stellplätze als Startplätze [(p[E,N], z, Kurs °)], Wagen mit der Front zur Fahrgasse.
     Reihenfolge: Ebene -1 zuerst, je Ebene Reihe B/C (Gasse zur Ausfahrt) vor Reihe A, vom Ausfahrtsende her.
     Braucht das Achsensystem (roads.load_roads -> road_changes)."""
     if not _F:
@@ -217,8 +217,7 @@ def stellplaetze():
 
 
 def trench(extra=0.6):
-    """Die Straßenbahngleise am
-    Westrand der Sofienstraße liegen dort, wo die Rampe eingeschnitten ist -> Gleise und Schotterbett folgten der
+    """Die Straßenbahngleise am Westrand der Sofienstraße liegen dort, wo die Rampe eingeschnitten ist -> Gleise und Schotterbett folgten der
     Rampe nach unten und standen am Portal als senkrechter Block in der Einfahrt. Liefert den Grundriss der offenen,
     abgesenkten Rampenstücke (plus Portalbereich), in dem rails.py nichts baut."""
     import tunnels as T
@@ -247,8 +246,7 @@ WALL_UV = 3.0                 # m je Texturkachel an Wänden und Stützen (v = 0
 
 
 def _tex_boden():
-    """beschichteter Estrich, Kachel
-    4 m – feine Körnung, Wolken, Reifenabrieb in Fahrtrichtung, dunkle Fuge am Kachelrand. Selbst gezeichnet."""
+    """Beschichteter Estrich, Kachel 4 m – feine Körnung, Wolken, Reifenabrieb in Fahrtrichtung, dunkle Fuge am Kachelrand. Selbst gezeichnet."""
     import textures
     from PIL import Image, ImageDraw, ImageFilter
     S = 1024
@@ -429,8 +427,7 @@ def hall(m):
             lights += [(21.0, (YS0 + Y1) / 2), (31.0, (YS0 + Y1) / 2)]
         for lx, ly in lights:
             m.rect_h("ph_leuchten", "ph_light", lx - 0.75, lx + 0.75, ly - 0.14, ly + 0.14, z + CLEAR - 0.03, up=False)
-    # lichtdichte Außenhülle. Innenwände und Decken stoßen stumpf
-    # aneinander und sind nur von innen sichtbar – an den Kanten fiel Sonnenlicht durch (helle Fugen). Die Hülle sitzt
+    # Lichtdichte Außenhülle. Innenwände und Decken stoßen stumpf aneinander und sind nur von innen sichtbar – an den Kanten fiel Sonnenlicht durch (helle Fugen). Die Hülle sitzt
     # 0,25 m außerhalb, überlappt nach oben und unten und wirft nur Schatten (von innen nie zu sehen).
     o, zu, zo_ = 0.25, zlev(LEVELS) - 0.6, zlev(1) + CLEAR + 0.45   # Gelände darüber: mind. 111,76
     for pa, pb, n in (((X0 - o, Y0 - o), (X1 + o, Y0 - o), (0, -1)), ((X1 + o, Y0 - o), (X1 + o, Y1 + o), (1, 0)),
@@ -477,8 +474,8 @@ def tube(m, axis, z, name, t_hall=None, hall_end=0, t_portal=None):
     t /= np.linalg.norm(t, axis=1, keepdims=True)
     if t_hall is not None:
         t[hall_end] = np.asarray(t_hall, float) / np.linalg.norm(t_hall)
-    if t_portal is not None:                               # Portalquerschnitt rechtwinklig zur offenen Rampe (Fotos
-        t[-1 - hall_end if hall_end == 0 else 0] = np.asarray(t_portal, float) / np.linalg.norm(t_portal)   # 6.12.: Keil 12°)
+    if t_portal is not None:                               # Portalquerschnitt rechtwinklig zur offenen Rampe
+        t[-1 - hall_end if hall_end == 0 else 0] = np.asarray(t_portal, float) / np.linalg.norm(t_portal)
     nrm = np.column_stack([-t[:, 1], t[:, 0]])
     s = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(axis, axis=0), axis=1))]
     d_portal = s if hall_end != 0 else s[-1] - s          # Abstand vom Portalende
@@ -619,7 +616,7 @@ def paved_fix(apply=True):
 
     Der Platz-Umriss „Bismarckplatz“ asphaltiert den ganzen Streifen zwischen Park und Sofienstraße. Liegt die Rampe
     IN dieser Fläche, hat sie keinen eigenen Rand: die Nachbarpunkte bleiben auf Straßenhöhe und der Asphalt ragt
-    schräg in die Rampe und in die Mündung (Probe 30.11.). Mit 0,7 m Abstand ringsum wird der Rampenrand eine echte
+    schräg in die Rampe und in die Mündung. Mit 0,7 m Abstand ringsum wird der Rampenrand eine echte
     Kante – das Gelände bleibt oben, tunnels.retaining_walls schließt die Lücke mit Stützmauern. Dazu fällt der alte
     4,4-m-Zufahrtsstreifen in OSM-Lage weg. Wiederholbar: geht immer von der Sicherung aus."""
     import pickle

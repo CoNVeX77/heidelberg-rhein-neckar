@@ -95,8 +95,7 @@ BRIDGE_ORT_DIST = 60.0           # m: Brücke gilt als innerorts, wenn sie der O
 
 
 def bridge_placements(roads, ort, rails=()):
-    """Laternen auf Straßenbrücken in/an
-    Ortslagen. Sie stehen auf der Brüstungslinie am FREIEN Rand des Decks (nicht zwischen zwei Richtungsfahrbahnen
+    """Laternen auf Straßenbrücken in/an Ortslagen. Sie stehen auf der Brüstungslinie am FREIEN Rand des Decks (nicht zwischen zwei Richtungsfahrbahnen
     und nicht neben dem Straßenbahn-Deck), Fußpunkt = Deckhöhe aus bridges.profile.
     -> Liste (x, y, dx, dy, hw, z_deck)."""
     import bridges

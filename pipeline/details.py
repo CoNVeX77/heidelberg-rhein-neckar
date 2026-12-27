@@ -1,5 +1,5 @@
-"""Kleine Details am Straßenrand aus OpenStreetMap.
--> gewählt: Haltestellen, Straßenmöbel, Technik am Straßenrand, Schranken und Tore.
+"""Kleine Details am Straßenrand aus OpenStreetMap:
+Haltestellen, Straßenmöbel, Technik am Straßenrand, Schranken und Tore.
 
   Haltestellen   highway=bus_stop / railway=tram_stop: Mast mit Haltestellenschild (gelbe Scheibe, grüner Rand, OHNE
                  Buchstaben), bei shelter=yes Wartehäuschen (Dach, Glasrückwand, Seitenwände)
@@ -326,8 +326,7 @@ def build():
         return any(not roads[i]["bridge"] and roads[i]["line"].distance(p) < roads[i]["w"] / 2 + rand
                    for i in tree.query(p, predicate="dwithin", distance=12.0))
     def quer_auf_strasse(xy, d, halb, eigen, fluegel=0.0):
-        """Tor/Schranke
-        (quer zu d, ±halb) ragt in die Fahrbahn eines ANDEREN, öffentlichen Wegs, der nicht die Fortsetzung des eigenen ist."""
+        """Tor/Schranke (quer zu d, ±halb) ragt in die Fahrbahn eines ANDEREN, öffentlichen Wegs, der nicht die Fortsetzung des eigenen ist."""
         q = np.array([-d[1], d[0]])
         linie = shapely.MultiPoint([xy + q * a_ * (halb + 0.12) + d * f_ for a_ in (1, -1) for f_ in (0.0, fluegel)]).convex_hull
         for i in tree.query(linie, predicate="dwithin", distance=12.0):

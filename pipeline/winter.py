@@ -1,14 +1,13 @@
 """Seit Version 1.5 nicht mehr Teil der Karte. make_track.py ruft keine Funktion hier auf; bodenbelag.py
 und paket11_felder.py nutzen weiter _hoehen, _adj und BODEN.
 
-Winterbild der Karte, automatisch nach
-Datum. Nichts wird doppelt gebaut: CSP kennt je Material den Regler seasonWinter (weißt Grün/Helles ein) und
+Winterbild der Karte, automatisch nach Datum. Nichts wird doppelt gebaut: CSP kennt je Material den Regler seasonWinter (weißt Grün/Helles ein) und
 seasonAutumn (färbt Laub braun-gelb); die Bedingung HD_WINTER hängt am Datum der Sitzung (YEAR_PROGRESS, Dez–Feb).
-Abstufung nach Höhe wie auf dem Foto: im Tal kahl-graue Bäume und leichter Reif, oben Raureif.
+Abstufung nach Höhe: im Tal kahl-graue Bäume und leichter Reif, oben Raureif.
   - Bäume: Materialien je Höhenstufe und Art (trees.mat_name / trees.aufteilen, STUFEN_M)
   - Boden: Luftbild-Materialien terrain_E_N (1 km) und far_E_N (2 km) nach mittlerer Geländehöhe in Klassen
   - Fahrbahn, Gehwege, Gebäude bleiben unverändert (kein Schnee auf der Straße, Grip wie immer)
-Eichung im Spiel (8.12., Januar-Datum über __CM_DATE): Boden 0,15 = nichts, 0,24 leichter Reif, 0,31 deutlich,
+Eichung im Spiel (Januar-Datum über __CM_DATE): Boden 0,15 = nichts, 0,24 leichter Reif, 0,31 deutlich,
 0,40 geschlossene Schneedecke. Bäume 0,3 blassgrün, 0,34 + Herbst braun-kahl (Tal), 0,5 + Herbst grau bereift, 1,0 Raureif.
 ksAlphaRef NICHT anfassen: make_track setzt für die Bäume den CSP-Sonderwert -193.
     python winter.py            -> Klassen zählen, Abschnitt nach build/winter_ext.ini (zum Ansehen)
@@ -21,7 +20,7 @@ import trees
 from config import BUILD, E_MAX, E_MIN, N_MAX, N_MIN, tiles_2km
 
 # YEAR_PROGRESS kennt CSP nur, wenn das Datum ausdrücklich vorgegeben ist
-# (race.ini __CM_DATE); ohne Vorgabe blieb am 8.12. Sommer, obwohl CSP intern mit dem echten Datum rechnet. Deshalb liest
+# (race.ini __CM_DATE); ohne Vorgabe blieb im Dezember Sommer, obwohl CSP intern mit dem echten Datum rechnet. Deshalb liest
 # ein Streckenskript den Kalendertag (ac.getSim().dayOfYear – echtes Datum, Vorgabe aus CM oder vom Server) und füttert
 # den eigenen Bedingungseingang HD_WINTER_IN (ac.setTrackCondition). Winter 1.12. (Tag 335) bis 1.3. (Tag 60), je 7 Tage
 # Übergang.

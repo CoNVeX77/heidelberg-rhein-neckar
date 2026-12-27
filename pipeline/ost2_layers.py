@@ -4,7 +4,7 @@ auf KOPIEN in build/ost2/stage. Neu gegenüber Stufe 1: der Rahmen E 495–509 /
 A-6-Blöcke 495–499_5452. Deshalb werden NEUE Elemente, die das bestehende Kartengebiet (382 Blöcke) berühren,
   - Flächen (Parkplätze, Plätze, Dächer, Bahnsteige, Wald, Gewässer): auf den Stufe-2-Teil zugeschnitten
   - Linien (Zufahrten, Feldwege, Gleise) und Punkte (POIs, Orte, Tankstellen, Bahnknoten): weggelassen
-so dass sich im bestehenden Kartengebiet nichts ändert (Nachweis build/ost2/ebenen_altgebiet.log).
+so dass sich im bestehenden Kartengebiet nichts ändert.
   areas.pkl  tracks.pkl  pois.pkl  places.pkl  rail.pkl  fuel_sites.pkl  bdlm/vegwater.pkl  (Sicherung *_vor_ost2)
   befestigte Flächen (Ortsdurchfahrten, Tankstellen) -> data/osm/ost2_paved.wkb (build._paved_extra_for: nur AC_OST2=1)
 Hat sich eine Zieldatei inzwischen geändert, bricht das Skript ab. MUSS mit AC_OST2=1 laufen.

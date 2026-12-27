@@ -79,7 +79,7 @@ def aufteilen(P, I, N, UV):
 def detect(ke, kn, road_mask, roofs2d, block_mask=None, road_clear=None):
     """-> Array (x, y, h, r) Baumspitzen in der Kachel.
     road_clear: Abstand je Pixel zur nächsten Fahrbahn AUCH jenseits der Kachelgrenze – sonst standen Bäume
-    direkt an Straßen, die knapp in der Nachbarkachel liegen (Kronen über der Fahrbahn, Nachkontrolle Ortsstraßen)."""
+    direkt an Straßen, die knapp in der Nachbarkachel liegen (Kronen über der Fahrbahn)."""
     e0, n0 = ke * 1000, kn * 1000
     nd = geo._raw_tile(ke, kn, "ndom")
     if nd is None:

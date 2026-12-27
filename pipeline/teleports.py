@@ -13,8 +13,7 @@ SPAWN_NAME = "Bismarckplatz"
 MAIN = ("primary", "secondary", "tertiary", "trunk")
 
 # Name, UTM E/N (ungefähr), erlaubte Straßenklassen
-# Ziele gegen places.pkl, Straßennamen und
-# Bahnsteige abgeglichen – acht lagen 350 bis 1.400 m daneben.
+# Ziele gegen places.pkl, Straßennamen und Bahnsteige abgeglichen – acht lagen 350 bis 1.400 m daneben.
 DESTINATIONS = [
     ("Bismarckplatz", 477703, 5473074, MAIN),            # Bismarckstraße am Platz (vorher in Neuenheim)
     ("Tiefgarage Bismarckgarten (Einfahrt)", 477754, 5473101, MAIN),   # Sofienstraße vor der Rampe (parkhaus.py)
@@ -25,9 +24,8 @@ DESTINATIONS = [
     ("Handschuhsheim Mitte", 477200, 5475030, None),     # Dossenheimer Landstraße an der Tiefburg
     ("Ziegelhausen", 482369, 5474354, MAIN),
     ("Neckargemünd", 485240, 5471433, MAIN),
-    # Ortsmitte an der B 37 und Darsberg an der
-    # Darsberger Straße (beide Hauptnetz, schon gebaut); Altstadt und Hangstraße nur, wenn die Ortsstraßen aktiv sind
-    # (orte_roads.NS_AKTIV, Probebau build/neckarsteinach) – sonst lägen die Ziele neben der Fahrbahn
+    # Ortsmitte an der B 37 und Darsberg an der Darsberger Straße (beide Hauptnetz, schon gebaut); Altstadt und Hangstraße nur, wenn die Ortsstraßen aktiv sind
+    # (orte_roads.NS_AKTIV) – sonst lägen die Ziele neben der Fahrbahn
     ("Neckarsteinach", 488137, 5472815, MAIN),            # B 37 Hauptstraße am Altstadt-Eingang
     ("Darsberg", 489263, 5473943, MAIN),                  # K 36 Greiner Straße im Ort
     *([("Neckarsteinach Altstadt", 488132, 5473028, None, "Kirchenstraße"),
@@ -74,7 +72,7 @@ DESTINATIONS = [
     ("Neckargerach", 505138, 5471961, MAIN),
     ("Waldbrunn / Katzenbuckel", 505687, 5479084, MAIN),   # Strümpfelbrunn am Fuß des Katzenbuckels
     # Ost-Erweiterung Stufe 2: Kraichgau / Neckar bei Obrigheim;
-    # nur Orte innerhalb der Stufe-2-Blöcke, Mittelpunkte aus places.pkl (build/ost2/teleport_orte.log)
+    # nur Orte innerhalb der Stufe-2-Blöcke, Mittelpunkte aus places.pkl
     ("Neckarbischofsheim", 497160, 5459968, MAIN),
     ("Helmstadt", 498313, 5463570, MAIN),
     ("Aglasterhausen", 499190, 5466981, MAIN),
@@ -113,7 +111,7 @@ DESTINATIONS = [
     ("Königstuhl Gipfel (Bergbahn)", 480252, 5472207, None),   # Straße „Königstuhl“ am Parkplatz (extra_wege)
     ("Landessternwarte Königstuhl", 480156, 5471936, None),    # Sternwartenweg
     ("Berufsfeuerwehr Heidelberg", 476091, 5471630, None),
-    ("Steinsbergschule Sinsheim", 491262, 5456343, None),   # Parkplatzeinfahrt Alte Daisbacher Straße (steinsberg.py)   # Hofeinfahrt Baumschulenweg (feuerwache.py)
+    ("Steinsbergschule Sinsheim", 491262, 5456343, None),   # Parkplatzeinfahrt Alte Daisbacher Straße (steinsberg.py)
     ("Feuerwehr Handschuhsheim", 476757, 5474626, None),     # Zufahrt vor den Toren, Berliner Straße
     ("Stift Neuburg", 481079, 5474116, None),             # Stiftweg am Klostertor (stift_neuburg.py)
     ("Tiefburg Handschuhsheim", 477215, 5475120, None),
@@ -157,7 +155,7 @@ def _oneway(r):
 
 
 def _both_ways(roads, r, s, name, classes=None, _fallback=False):
-    """je Ziel zwei Einträge.
+    """Je Ziel zwei Einträge.
     Zweirichtungsstraße: Gegenspur desselben Wegs. Einbahn/Autobahn/getrennte Fahrbahnen: nächster gleichartiger Weg
     innerhalb 80 m mit Gegenrichtung, sonst die nächste Zweirichtungsstraße bis 300 m. Nur wenn es nichts davon gibt,
     bleibt ein Eintrag ohne Zusatz."""
@@ -426,8 +424,7 @@ def map_pits(n, blocks, start_xy, min_sep=900.0):
 
 
 def extra_pits(n, per_lot=12):
-    """Plätze auf echte öffentliche
-    Parkplätze (OSM, asphaltiert = in paved_extra) verteilen, nach Entfernung zum Startplatz, höchstens per_lot je Platz."""
+    """Plätze auf echte öffentliche Parkplätze (OSM, asphaltiert = in paved_extra) verteilen, nach Entfernung zum Startplatz, höchstens per_lot je Platz."""
     import pickle
     from config import DATA, OSM_DIR
     A = pickle.load(open(OSM_DIR / "areas.pkl", "rb"))

@@ -1,4 +1,4 @@
-"""Feste Blitzer
+"""Feste Blitzer.
 
 Standorte: echte OSM-Blitzer im Kartengebiet (osm_blitzer.py -> data/osm/blitzer.pkl).
 - Modell: Blitzersäule (anthrazit, dunkle Glasringe, ~2,9 m) neben der Fahrbahn + Kollisionskörper `1WALL_blitzer`

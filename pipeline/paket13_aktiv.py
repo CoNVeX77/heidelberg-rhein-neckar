@@ -1,4 +1,4 @@
-"""Freigegebener Waldboden und Bewuchs nach Anwendung der Pakete 7 bis 11."""
+"""Waldboden und Bewuchs nach Anwendung der Pakete 7 bis 11."""
 from pathlib import Path
 import json
 import shutil

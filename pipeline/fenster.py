@@ -1,5 +1,4 @@
-"""Vereinzelt beleuchtete Fenster bei Nacht
-.
+"""Vereinzelt beleuchtete Fenster bei Nacht.
 
 Ohne Neubau der Blöcke: Die Fassaden sind je Typ eine Kachel „eine Fensterachse × ein Geschoss“ (facades.py), die über
 UV wiederholt wird. CSP bringt dafür die Vorlage `Material_RoomWindows` mit (extension/config/tracks/common/
@@ -13,8 +12,7 @@ ksEmissive der Fassadenmaterialien ist tagsüber 0 und wird über NIGHT_SMOOTH e
     python fenster.py            -> build/fenster/fenster_<typ>.dds
 make_track.py kopiert die Masken und hängt ext_config() an, sobald build/fenster/ existiert.
 
-Stand: Startwerte. Es leuchten mehr Fenster als
-„vereinzelt“ (ksEmissive × Maske lässt jedes Glas leuchten). Mit DEBUG = 1 zeigt CSP Hilfslinien.
+Mit den Startwerten leuchten mehr Fenster als nur vereinzelte (ksEmissive × Maske lässt jedes Glas leuchten). Mit DEBUG = 1 zeigt CSP Hilfslinien.
 """
 import numpy as np
 from PIL import Image

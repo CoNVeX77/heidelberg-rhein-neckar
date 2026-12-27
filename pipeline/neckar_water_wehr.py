@@ -1,5 +1,5 @@
-"""Neckar-Überlagerung (neckar_water.kn5) am Wehr Guttenbach nachführen
-. Vorher (neckar_water_gesamt2.py): Eckpunkte im Guttenbach-Korridor bekamen den Pegel ihres Teilstücks;
+"""Neckar-Überlagerung (neckar_water.kn5) am Wehr Guttenbach nachführen.
+Vorher (neckar_water_gesamt2.py): Eckpunkte im Guttenbach-Korridor bekamen den Pegel ihres Teilstücks;
 Dreiecke über der Wehr-/Schleusenschnittlinie wurden schräg (Ecken oben/unten) und lagen bis 4,9 m unter dem Blockwasser.
 Jetzt: Im Korridor (neckar_pegel._achse()['k']) werden Dreiecke an den Schnittlinien zerteilt (konvexe Teile, Fächer),
 jedes Teil bekommt den Pegel seines Teilstücks (pegel_an am Teil-Innenpunkt) + UEBER; übrige Eckpunkte im Korridor wie

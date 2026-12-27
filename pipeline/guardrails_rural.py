@@ -29,8 +29,7 @@ MIN_RUN = 16.0
 H_BEAM = (0.45, 0.75)
 POST_EVERY = 4.0
 LOD_OUT = 600.0
-# fest eingetragene
-# Abschnitte, wo die Böschungsregel nichts findet (flaches Gelände). (Weg-ID, Seite −1 = rechts in Wegrichtung,
+# Fest eingetragene Abschnitte, wo die Böschungsregel nichts findet (flaches Gelände). (Weg-ID, Seite −1 = rechts in Wegrichtung,
 # Station von, bis). L 531 südlich Dossenheim: Kurvenaußenseite.
 EXTRA = [(339557981, -1.0, 60.0, 232.0)]
 # Richtungstafeln (Zeichen 625) hinter der Leitplanke: (Weg-ID, Seite, Stationen)

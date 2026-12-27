@@ -1,11 +1,9 @@
 """Parkplatz im Handschuhsheimer Feld mit Durchstich Wiesenweg – L 531.
 
-dann Foto der Karte (Ende des Wiesenwegs zwischen Dossenheim und Handschuhsheim) und „Wiesenweg + Durchstich“.
-
   Durchstich   Der asphaltierte Feldweg „Wiesenweg“ (OSM track 133673797, 344 m) wird als 6 m breite Straße gebaut und am
                Nordende 10 m weiter auf den vorhandenen Knoten der L 531 (Weg 322133297) geführt. In echt endet er kurz
                vor der Landstraße – der Anschluss ist erfunden.
-  Parkplatz    96 x 42 m westlich des Wegs, 3 m Grünstreifen, zwei 8 m breite Zufahrten (+ Rampe zur Feldseite, 8.12.); vier Reihen zu 25 Buchten
+  Parkplatz    96 x 42 m westlich des Wegs, 3 m Grünstreifen, zwei 8 m breite Zufahrten (+ Rampe zur Feldseite); vier Reihen zu 25 Buchten
                (6,0 x 3,2 m), zwei Fahrgassen 8 m. Fläche als geneigte Ebene (flat_areas), Asphalt mit Fahrbahnphysik
                (build._paved_extra_for), Schuppen des Gebäudemodells darauf entfallen (lod2_mask), baumfrei (build_trees).
   Startplätze  99 Buchten = Plätze 2–100 (make_track.layout_spawns), Wagen mit der Front zur Fahrgasse.
@@ -179,7 +177,7 @@ def einfassung():
 
 
 def _tex_laub(S=256):
-    """kachelbares Laub – dunkles Grün mit hellen und dunklen Blattflecken."""
+    """Kachelbares Laub – dunkles Grün mit hellen und dunklen Blattflecken."""
     from PIL import Image
     r = np.random.default_rng(7)
     yy, xx = np.mgrid[0:S, 0:S]

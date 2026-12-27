@@ -8,7 +8,6 @@ Grundlage ist der amtliche Körper (Kachel 464/5479, Mitte 465054.3/5479133.5): 
     flach gewölbte Oberseite bis 29,5 m, mittig der Technikaufbau bis 33 m
   - Trainingshallen und Mittelriegel: LoD2-Form mit dunkelblauen Metallkassetten
 Maße: Gesamthöhe 33 m und Grundriss belegt (Structurae, OSM), alles andere aus Fotos geschätzt
-(build/perf/recherche/sap_arena.txt).
 
     python sap_arena.py     -> build/sap_arena.kn5
 """

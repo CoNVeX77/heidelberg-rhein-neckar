@@ -1,7 +1,6 @@
 """Breite getrennter Richtungsfahrbahnen aus dem Abstand zur Gegenfahrbahn.
 
-Befund (B 36; am Luftbild nachgemessen, E466920 N5473357): Das Basis-DLM gibt bei
-autobahnähnlichen Bundesstraßen je Richtungsfahrbahn 10–11 m an (B 36, B 39, B 37, B 535, B 38a …), im Luftbild sind
+Befund (B 36, am Luftbild nachgemessen, E466920 N5473357): Das Basis-DLM gibt bei autobahnähnlichen Bundesstraßen je Richtungsfahrbahn 10–11 m an (B 36, B 39, B 37, B 535, B 38a …), im Luftbild sind
 es rund 8,4 m Asphalt und 3 m Mittelstreifen. Die beiden Fahrbahnen stießen dadurch fast aneinander (Achsabstand
 11,7 m bei 11,0 m Breite), die Mittelleitplanke stand 0,3–0,6 m neben dem Asphalt, Fahrstreifen waren bis 5,5 m breit.
 
@@ -128,8 +127,8 @@ if __name__ == "__main__":
               f"Achsabstand {a[:, 2].mean():.1f}")
 
 
-# ---------------------------------------------------------------------------------------------------------------------.
-# Messung build/perf/a6_sinsheim: Bei E 482–487 liegen die OSM-Achsen der beiden Richtungsfahrbahnen
+# ---------------------------------------------------------------------------------------------------------------------
+# Bei E 482–487 liegen die OSM-Achsen der beiden Richtungsfahrbahnen
 # 11,6–14,2 m auseinander, jede Fahrbahn ist 14,5 m breit -> Überlappung bis 2,9 m, kein Mittelstreifen, keine
 # Mittelleitplanke (MEDIAN_MIN 0,7), Querrampe im linken Fahrstreifen bis 18 %. Verengen reicht nicht (3 Spuren +
 # Standstreifen), deshalb werden beide Achsen nach außen versetzt, bis Rand-zu-Rand MW_MEDIAN bleibt.

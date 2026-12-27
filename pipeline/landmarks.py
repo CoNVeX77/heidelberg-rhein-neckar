@@ -36,8 +36,7 @@ SITES = {
     "dilsberg": ("dilsberg", (488514, 5471847), "Mittelalterliche Stadtanlage, Dilsberg"),
     "eremitage_waghaeusel": ("eremitage_waghaeusel", (464233, 5455638), "Eremitage Waghäusel"),
 }
-# Der Schloss-Scan hat um die Gebäude eine fein
-# aufgelöste Zone (Terrassen, Altan, Stückgarten, Futtermauern, Graben). Bisher blieb nur Grundriss + 4 m, den Rest
+# Der Schloss-Scan hat um die Gebäude eine fein aufgelöste Zone (Terrassen, Altan, Stückgarten, Futtermauern, Graben). Bisher blieb nur Grundriss + 4 m, den Rest
 # zeichnete das Geländemodell (schwarze, verzogene Hänge). In der Feinzone bleiben jetzt zusätzlich steile Flächen
 # (Mauern) und Flächen, die über dem DGM liegen (Terrassen, Brüstungen); Bodenflächen auf DGM-Höhe nicht (Gelände
 # bleibt Fahrfläche). Feinzone = 5-m-Zellen mit mittlerer Dreiecksfläche < Schwelle (m²). Eigene Sichtweite.

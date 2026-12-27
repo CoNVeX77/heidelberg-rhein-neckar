@@ -10,8 +10,8 @@ Eine Rallye-Strecke ist eine durchgehende Linie über mehrere Waldwege:
               An öffentlichen Straßen (Anfang, Ende, Querungen) läuft das Profil auf 20 m in den Bestand aus.
   Bäume       build_trees hält frei_flaeche() frei (halbe Breite + FREI).
   Zeitnahme   Flaggenlinien + Tafeln -> build/rallye.kn5, Server-Skript build/rallye.lua (aus zeitstrecke_vorlage.lua,
-              eigene Speicher-/Ereignisnamen; die Chat-Zeile beginnt mit „Rallye“, die Bestenliste in ac-stats liest
-              sie noch nicht).
+              eigene Speicher-/Ereignisnamen; die Chat-Zeile beginnt mit „Rallye“, die Bestenliste des Dashboards
+              liest sie noch nicht).
   Teleports   teleports.DESTINATIONS: je ein Ziel auf der Straße an beiden Enden.
 
     python rallye.py scan     sucht den Weg je Strecke im Wegenetz -> data/osm/rallye.pkl
@@ -147,8 +147,7 @@ def bloecke():
 
 
 def far_cap(x, y, grid):
-    """Die Fernstufe der Blöcke (25-m-Raster,
-    im Wald auf Kronenhöhe angehoben, sichtbar ab 450 m zur Blockmitte) kannte die Schneise nicht und lag über dem Weg.
+    """Die Fernstufe der Blöcke (25-m-Raster, im Wald auf Kronenhöhe angehoben, sichtbar ab 450 m zur Blockmitte) kannte die Schneise nicht und lag über dem Weg.
     -> (Maske im Korridor, Höchsthöhe dort = Längsprofil); wie hhr_trasse.far_cap."""
     x, y = np.asarray(x, float), np.asarray(y, float)
     m = np.zeros(len(x), bool)
@@ -212,8 +211,7 @@ def _start(key, d, abstand=60.0):
 
 
 def _skript(key):
-    """Zeitnahme-Skript aus der Vorlage der Zeitstrecke
-    ."""
+    """Zeitnahme-Skript aus der Vorlage der Zeitstrecke."""
     import zeitstrecke
     S = STRECKEN[key]
     titel = "Rallye " + S["titel"]

@@ -22,10 +22,7 @@ PARAMS = {"motorway": (50.0, 0.8, 30.0, True), "trunk": (40.0, 1.0, 25.0, True),
           "tertiary": (25.0, 2.0, 12.0, False)}
 NODEH = {}
 CACHE = DATA / "chain_profiles.pkl"
-# Ost-Stufe 1 freigeschaltet -> wieder der gemeinsame Cache (der Probe-Cache chain_profiles_ost.pkl bleibt liegen)
-# Ost Stufe 2 in Vorbereitung -> mit AC_OST2=1 eigener Cache, der gemeinsame chain_profiles.pkl bleibt unberührt
-# Stufe 2 freigeschaltet -> wieder der gemeinsame Cache (der Probe-Cache
-# chain_profiles_ost2.pkl bleibt als Stand des Probebaus liegen).
+# Ein gemeinsamer Cache für alle Ausbaustufen der Karte.
 
 
 def _smooth(s, z, sigma_m, step=2.0):

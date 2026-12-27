@@ -5,7 +5,7 @@ Aus data/osm/areas.pkl (osm_areas.py):
     Parkflächen, Plätze/Fußgängerflächen, alle Zufahrtswege (highway=service inkl. Parkgassen, 4,4 m breit)
   - kartenweit: Tankstellen (Fläche bzw. 14-m-Kreis um den Punkt) mit Anschluss an die nächste Straße
   - Spawn-Parkplatz (paved_spawn.wkb)
-Tankstellen-Infos für fuel.py -> data/osm/fuel_sites.pkl
+Tankstellen-Infos für sites.py -> data/osm/fuel_sites.pkl
 
 python paved.py   (nach osm_extract.py/dlm.py, vor dem Blockbau)
 """

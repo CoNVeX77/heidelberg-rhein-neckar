@@ -5,7 +5,7 @@ Je Verbindung Quelle S (bis Abzweigpunkt bzw. Ende) -> Ziel T@i:
   knick    Richtungssprung am Uebergang (Grad, Richtungen je ueber 10 m gemittelt)
   Einfaedeln (T hat eine andere, durchgehende Vorgaengerspur P): Querabstand q der letzten 250 m von S zur Linie P+T.
   Ausfaedeln (Abzweig von S, S laeuft weiter): Querabstand q der ersten 250 m von T zur Linie S.
-     gegen   groesster Ausschlag auf die FALSCHE Seite der Bezugslinie (m)          -> „nach links ausschlagen“
+     gegen   groesster Ausschlag auf die FALSCHE Seite der Bezugslinie (m)
      beule   groesste Ruecknahme des Annaeherns/Entfernens (nicht monoton) (m)
   schwung  Naht durchgehender Spuren (Art 'folge', Ziel Punkt 0; seit v41): Hin-und-zurueck-Bewegung des Querabstands zur Strassenachse
            (OSM, netz/strassen.pkl) auf 100 m vor bis 100 m nach der Naht; monoton laufender Querabstand gibt 0 (m). Ohne Achse: drei Kruemmungslappen der Spur selbst.

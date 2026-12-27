@@ -2,7 +2,7 @@
 -- zeitstrecke_vorlage.lua – nicht auf dem Server ändern. Fliegender Start: die Zeit läuft ab der Flaggenlinie am einen
 -- Ende bis zur Linie am anderen Ende. Gültig nur, wenn alle Kontrollpunkte der Reihe nach durchfahren wurden;
 -- Teleport/Zurücksetzen bricht ab. Bestzeiten je Strecke, Richtung und Auto liegen beim Spieler (ac.storage); jede
--- fertige Zeit geht als Chat-Zeile raus, das Dashboard (ac-stats) führt daraus die Bestenliste aller Fahrer.
+-- fertige Zeit geht als Chat-Zeile raus, das Dashboard führt daraus die Bestenliste aller Fahrer.
 -- Im Menü der Chat-App: Bestzeiten je Strecke und „Zum Start bergauf/bergab“ (60 m vor die Linie, bricht einen Lauf ab).
 --@DATEN@
 
@@ -18,7 +18,7 @@ local function zeitText(t)
 end
 local function diffText(d) return string.format('%s%.3f', d < 0 and '−' or '+', math.abs(d)) end
 
--- Bestzeit und Zwischenzeiten je Strecke, Richtung und Auto (L 596: 'hd_zs_<r>_<auto>' wie seit 6.12.)
+-- Bestzeit und Zwischenzeiten je Strecke, Richtung und Auto (L 596: 'hd_zs_<r>_<auto>')
 local function schluessel(S, r) return S.speicher .. r .. '_' .. (ac.getCarID(0) or 'auto') end
 local function bestzeit(S, r) return tonumber(ac.storage(schluessel(S, r), 0):get()) or 0 end
 local function bestSplits(S, r)
@@ -82,8 +82,8 @@ local function ziel(S, r, zeit)
     ac.storage(schluessel(S, r) .. '_kp', ''):set(table.concat(lauf.splits, ';'))
   end
   letzte = { k = lauf.k, r = r, zeit = zeit, best = best, neu = neu, bis = uhr() + 20 }
-  -- Bestenliste: die Chat-Zeile liest das Dashboard (ac-stats auf dem Server) über die Plugin-Schnittstelle mit und
-  -- antwortet mit dem Platz in der Liste. Format „<chat> bergauf|bergab: M:SS.mmm“ nicht ändern (ac-stats, ZS_RE;
+  -- Bestenliste: die Chat-Zeile liest das Dashboard über die Plugin-Schnittstelle mit und
+  -- antwortet mit dem Platz in der Liste. Format „<chat> bergauf|bergab: M:SS.mmm“ nicht ändern (das Dashboard wertet es aus;
   -- build/zeitstrecken.json nennt das Präfix je Strecke).
   local ms = math.floor(zeit * 1000 + 0.5)
   local zeile = string.format('%s %s: %d:%06.3f', S.chat, RICHTUNG[r], math.floor(ms / 60000), (ms % 60000) / 1000)

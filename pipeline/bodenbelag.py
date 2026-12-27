@@ -29,7 +29,7 @@ from zaeune import Netz, _ac
 AUSGABE = BUILD / "bodenbelag"
 LOD = 250.0
 ZELLE = 200.0
-RAND_M = 0.0                 # m Randstreifen; 0 = aus. Mit Randstreifen ruckelte es online
+RAND_M = 0.0                 # m Randstreifen; 0 = aus (Randstreifen kosteten online zu viel Rechenzeit)
 ZUFAHRT_B = 4.4              # m Breite der Zufahrten/Parkgassen (wie paved.py)
 HUB_ASPHALT, HUB_RAND = 0.035, 0.025
 WINTER_PLUS = 0.05          # Gras/Belag sind dunkler als das Luftbild -> etwas mehr Reif

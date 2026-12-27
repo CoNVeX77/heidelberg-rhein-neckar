@@ -1,4 +1,4 @@
-"""Lokale Sichtprobe am Feldrand. Erfordert build/paket10/felder.geojson und Messroute."""
+"""Lokales Probemodell für den Feldrand. Erfordert build/paket10/felder.geojson und Messroute."""
 import io
 import json
 import struct

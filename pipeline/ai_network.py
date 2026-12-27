@@ -44,8 +44,8 @@ def inside_town(xy):
     return shapely.contains_xy(_ORT, xy[:, 0], xy[:, 1])
 
 
-MIN_TWO_WAY_W = 5.0      # v26: wieder 5,0 (6,0 ließ Spuren an jeder schmaleren Ortsdurchfahrt enden). v7: 5,0 (3-3,5 m Kreisstraßen raus). v10
-                         # Gegenverkehr erst ab 6 m Fahrbahnbreite.
+MIN_TWO_WAY_W = 5.0      # v26: wieder 5,0 (6,0 ließ Spuren an jeder schmaleren Ortsdurchfahrt enden). v7: 5,0 (3-3,5 m Kreisstraßen raus).
+                         # v10: Gegenverkehr erst ab 6 m Fahrbahnbreite.
 TIGHT_R = 45.0           # v10: Gegenverkehrsstraßen ohne KI in engen Kurven/Kehren (Radius < 45 m) ...
 TIGHT_PAD = 50.0         # ... samt 50 m davor und dahinter. AssettoServer kann die Dichte nicht örtlich regeln,
                          # deshalb endet die Spur vor der Engstelle und beginnt danach neu.
@@ -79,9 +79,8 @@ _ORTE_KI = None
 
 
 def orte_ki():
-    """Wohnstraßen, die trotz Klasse ins KI-Netz gehören
-    (data/osm/ki_orte.pkl, Weg-IDs). Nur Routen ohne Sackgasse und >= 5 m breit: B 37 – In der Aue – Am Schlierbachhang –
-    Wolfsbrunnensteige – Schleife Schloss-Wolfsbrunnenweg/Jettaweg/Klingelhüttenweg/Rombachweg (Auswahl: build/perf/recherche/schlierbach_ki4.py)."""
+    """Wohnstraßen, die trotz Klasse ins KI-Netz gehören (data/osm/ki_orte.pkl, Weg-IDs). Nur Routen ohne Sackgasse und >= 5 m breit: B 37 – In der Aue – Am Schlierbachhang –
+    Wolfsbrunnensteige – Schleife Schloss-Wolfsbrunnenweg/Jettaweg/Klingelhüttenweg/Rombachweg."""
     global _ORTE_KI
     if _ORTE_KI is None:
         import pickle
@@ -98,7 +97,7 @@ def wanted(r):
     return r["hw"] in RURAL_HW and (oneway or r["w"] >= MIN_TWO_WAY_W)
 
 
-NODATA_OHNE_KI = False    # v11 (Ersatzgelände geo.fill_at, 29.11.): Zonen ohne DGM sind wieder befahrbar; True = wie v8-v10 sperren
+NODATA_OHNE_KI = False    # v11 (Ersatzgelände geo.fill_at): Zonen ohne DGM sind wieder befahrbar; True = wie v8-v10 sperren
 
 
 def outside_map(xy):
@@ -123,9 +122,7 @@ COS_MAX_TURN = float(np.cos(np.radians(MAX_TURN_DEG)))
 COS_CHAIN = float(np.cos(np.radians(100.0)))
 CHAIN_TURN_DEG = 100.0      # v19: im Spurverlauf (ein Zu-, ein Abgang) wird erst bei einer Kehrtwende getrennt
 STRAIGHT_MIN = 0.94        # v18: Übergänge nur bis ~20° Knick seitlich angleichen (cos)
-# v26
-# In v25 endeten
-# 586 von 1.943 Spuren mitten in der Karte – vor engen Kurven (v10), am Ortsrand (v6), vor Kreisverkehren (v19), an
+# v26: In v25 endeten 586 von 1.943 Spuren mitten in der Karte – vor engen Kurven (v10), am Ortsrand (v6), vor Kreisverkehren (v19), an
 # Abzweigen über 35° (v19). Am Spurende fährt ein AssettoServer-Wagen geradeaus weiter oder bleibt stehen. Deshalb:
 THROUGH_TOWNS = True       # Spuren laufen auf den klassifizierten Straßen durch die Orte (False = wie v6-v25)
 THROUGH_CURVES = True      # keine Unterbrechung an engen Kurven; das Tempo regelt der Kurvenradius (False = v10)
@@ -184,8 +181,7 @@ def two_lanes(r):
     return (r["hw"] in MULTI_HW and r["junction"] != "roundabout" and len(lane_offsets(r)) >= 3)
 
 
-# v25
-# # AssettoServer wählt beim Erzeugen eines Wagens zufällig eine der Spuren, die an der Stelle nebeneinander liegen –
+# v25: AssettoServer wählt beim Erzeugen eines Wagens zufällig eine der Spuren, die an der Stelle nebeneinander liegen –
 # eine Gewichtung je Spur gibt es nicht. Seltener wird eine Spur deshalb dadurch, dass sie nur auf einem Teil der
 # Abschnitte (Stück zwischen zwei Anschlüssen/Knoten) existiert; an ihrem Ende fädelt der Wagen nach rechts ein.
 FAST_MAIN = {"motorway", "trunk"}     # Autobahn + autobahnähnliche Bundesstraßen (ohne Rampen)
@@ -432,8 +428,7 @@ def main():
                 km_extra[lk] += l2 / 1000.0
     print(f"{len(geo)} Spuren, {total / 1000:.0f} km rechte Spur + {total2 / 1000:.0f} km weitere Spuren "
           f"(Spur 1: {km_extra[1]:.0f} km, Spur 2: {km_extra[2]:.0f} km)", flush=True)
-    # v18
-    # Folgespuren begannen seitlich versetzt (993 von 3.138 Fortsetzungen > 1 m).
+    # v18: Folgespuren begannen seitlich versetzt (993 von 3.138 Fortsetzungen > 1 m).
     # Jetzt beginnt jede Spur dort, wo ihr geradester Vorgänger endet bzw. abzweigt (nur bis ~20° Knick), und wird
     # über 28-70 m von dessen gerader Verlängerung auf ihren eigenen Verlauf übergeblendet; die übrigen Vorgänger
     # laufen an ihrem Ende ebenso auf diesen Anfang zu.
@@ -453,8 +448,7 @@ def main():
             t2 = l2[min(3, len(l2) - 1)] - l2[0]
             return float(t_end @ (t2 / max(np.linalg.norm(t2), 1e-9)))
         outs.sort(key=lambda j: -straight(j))
-        # v19
-        # nur Fortsetzungen/Abzweige bis MAX_TURN_DEG; sonst endet die Spur (Auto verschwindet dort).
+        # v19: nur Fortsetzungen/Abzweige bis MAX_TURN_DEG; sonst endet die Spur (Auto verschwindet dort).
         rb = r_last["junction"] == "roundabout"
         ok = [j for j in outs
               if straight(j) >= (COS_RB if ROUNDABOUTS and (rb or dsegs[j][0]["junction"] == "roundabout") else COS_MAX_TURN)]
@@ -463,7 +457,7 @@ def main():
         outs = ok
         return outs, [straight(j) for j in outs]
 
-    # v20 (Replay 30.11. 20:49: Verkehrsautos erschienen auf 24-48 m kurzen Spurstücken ohne Fortsetzung, fuhren ans
+    # v20 (Verkehrsautos erschienen auf 24-48 m kurzen Spurstücken ohne Fortsetzung, fuhren ans
     # Ende, verschwanden und erschienen sofort wieder am Anfang desselben Stücks = ständiges „Wenden“ vor dem
     # Spieler): Spuren mit weniger als MIN_RUN m freier Strecke voraus (eigene Länge + längste Fortsetzung) entfallen,
     # wiederholt, bis jede verbleibende Spur mindestens so weit führt.

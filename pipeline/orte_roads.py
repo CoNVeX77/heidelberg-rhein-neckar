@@ -27,8 +27,7 @@ GEBIET = OSM_DIR / "orte_gebiet.pkl"
 # Ort -> Radius in m um den Ortsmittelpunkt aus places.pkl
 ORTE = {"Ladenburg": 1500, "Pfaffengrund": 1000, "Plankstadt": 1000, "Schwetzingen": 1900, "Oftersheim": 1100,
         "Eppelheim": 1000}
-# Orte am Hang – gleiche Auswahl, aber eigene Dateien und OHNE
-# MAX_STEIGUNG (dort sind steile Straßen echt). Schlierbach: nur südlich des Neckars (Kreis reicht sonst nach Ziegelhausen).
+# Orte am Hang – gleiche Auswahl, aber eigene Dateien und OHNE MAX_STEIGUNG (dort sind steile Straßen echt). Schlierbach: nur südlich des Neckars (Kreis reicht sonst nach Ziegelhausen).
 ORTE_STEIL = {"Schlierbach": 1700,
               "Horrenberg": 1000,       # Kraichgau-Hügel
               "Strahlenburg": 550,      # Strahlenberger Straße, Burgweg am Hang
@@ -47,17 +46,16 @@ _NECKAR_NS = [(485747, 5471275), (486734, 5471107), (487257, 5471751), (487409, 
               (488078, 5472727), (488411, 5472330), (488518, 5471920), (488778, 5471600), (489140, 5471421),
               (489565, 5471659), (490130, 5472233), (490649, 5473115), (491733, 5473909)]
 NORD_VON = {"Neckarsteinach": _NECKAR_NS, "Darsberg": _NECKAR_NS}
-# Probebau-Schalter wie AC_OST2 – die gefilterten Neckarsteinach-Wege (build/neckarsteinach/filter.py) liegen
-# in einer EIGENEN Datei und zählen nur mit Umgebungsvariable AC_NECKARSTEINACH=1. Übernahme: NS_FEST = True (dann
-# gemeinsames prepare/Abhängiges wie im Bericht build/neckarsteinach), Rückweg: NS_FEST = False.
+# Die gefilterten Neckarsteinach-Wege liegen in einer EIGENEN Datei und zählen nur mit NS_FEST = True oder der
+# Umgebungsvariable AC_NECKARSTEINACH=1.
 FILE_NS = OSM_DIR / "orte_steil_neckarsteinach.pkl"
-NS_FEST = True                                    # übernommen
+NS_FEST = True
 NS_AKTIV = NS_FEST or os.environ.get("AC_NECKARSTEINACH") == "1"
 _STEIL = set()
 GEB_PUFFER = 60.0
 MIN_ANTEIL = 0.5
 ZELLE = 5
-# nach dem Nachmessen: Die Orte liegen in der Rheinebene; Steigungen > 12 % auf den neuen Wegen kamen nur aus
+# Die Orte liegen in der Rheinebene; Steigungen > 12 % auf den neuen Wegen kamen nur aus
 # DGM-Stellen, die älter sind als die Bebauung (Grube am Ende der Leonie-Wild-Straße 5 m tief, Erdhügel am
 # Eugen-Pfaff-Ring 4 m hoch). MAX_STEIGUNG begrenzt das Längsprofil der neuen Wege: Festpunkte = alle Knoten, an denen ein anderer
 # Weg anschließt (gemeinsame Knotenhöhe roads.node_z); zu steiles Stück zwischen zwei Festpunkten -> gerade Verbindung,
@@ -245,8 +243,7 @@ def steigung(key, xy, z):
     return xy, out
 
 
-# Kleinbauten (Garagen, Schuppen) und veraltete LoD2-Körper, die in
-# einer neuen Fahrbahn stehen. build._wall_push schiebt Hauswände nur bis WALL_PUSH_MAX aus der Fahrbahn; tiefer stehende
+# Kleinbauten (Garagen, Schuppen) und veraltete LoD2-Körper, die in einer neuen Fahrbahn stehen. build._wall_push schiebt Hauswände nur bis WALL_PUSH_MAX aus der Fahrbahn; tiefer stehende
 # Kleinbauten sperrten Eduard-Mörike-Weg (Eppelheim) und zwei Zufahrten. Sie entfallen ganz (Wand, Dach, Kollision).
 KLEINBAU_M2 = 60.0        # Grundfläche (konvexe Hülle der Wandpunkte) bis hier gilt als Kleinbau
 KLEINBAU_H = 4.5          # und höchstens so hoch

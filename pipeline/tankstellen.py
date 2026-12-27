@@ -1,5 +1,4 @@
-"""Tankstellen „schön“ – von sites.py
-aufgerufen, wenn sites.SCHOEN = True.
+"""Tankstellen in ausgearbeiteter Form, von sites.py aufgerufen, wenn sites.SCHOEN = True.
 
 Je Station:
   - Zapfinseln parallel zur Durchfahrt (service-Wege unter dem Dach), Reihen quer dazu; Insel mit runden Enden und
@@ -589,7 +588,7 @@ def bauen(k, sites, roads_by_id, to_ac, fahr, brand_color, brands, add_brand_mat
             if not (3.8 <= licht <= 7.0) or zg_.max() - zg_.min() > 1.0:
                 ci = None
                 stat["dach_verworfen"] = stat.get("dach_verworfen", 0) + 1
-        # winklige LoD2-Dächer – die Blende lief um das umschließende
+        # Winklige LoD2-Dächer: die Blende lief um das umschließende
         # Rechteck, hing also frei in der Luft und steckte im Nachbarhaus. eckig = echte Grundrissteile, sonst None.
         eckig = None
         if ci is not None and ci["fp"].area < 0.93 * shapely.Polygon(ci["rect"]).area:
@@ -763,8 +762,7 @@ def bauen(k, sites, roads_by_id, to_ac, fahr, brand_color, brands, add_brand_mat
                         stat["inseln_weg"] += 1
                     else:
                         plaetze.append(ok)
-        # Hardtwald West/Ost
-        # mit eigenen Tankspuren (rastanlagen.HARDTWALD_TANKFLAECHE) – Inseln an festen Plätzen zwischen den Spuren
+        # Hardtwald West/Ost mit eigenen Tankspuren (rastanlagen.HARDTWALD_TANKFLAECHE) – Inseln an festen Plätzen zwischen den Spuren
         hw = _hardtwald(rect) if ci is not None else None
         if hw is not None:
             stuetzen_insel_hw = True

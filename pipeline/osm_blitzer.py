@@ -1,4 +1,4 @@
-"""Feste Blitzer aus dem OSM-Extrakt -> data/osm/blitzer.pkl
+"""Feste Blitzer aus dem OSM-Extrakt -> data/osm/blitzer.pkl.
 
 Quelle: Knoten highway=speed_camera + Relationen type=enforcement (enforcement=maxspeed: device/from/to, maxspeed).
 Nur Standorte in gebauten Detail-Blöcken (build/kn5/block_E_N.kn5). Daten: (c) OpenStreetMap-Mitwirkende, ODbL
@@ -13,7 +13,7 @@ from pyproj import Transformer
 
 from config import BUILD, OSM_DIR
 
-# 30.11.: zweiter Extrakt für Bonfeld/A-6-Korridor (Regierungsbezirk Stuttgart)
+# Zweiter Extrakt für Bonfeld/A-6-Korridor (Regierungsbezirk Stuttgart)
 PBFS = [p for p in (OSM_DIR / "karlsruhe-regbez.osm.pbf", BUILD / "bonfeld" / "stuttgart-regbez.osm.pbf") if p.exists()]
 
 

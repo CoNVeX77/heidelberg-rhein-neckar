@@ -468,7 +468,7 @@ def frei(n, p):
 def lage(n, p):
     li, re_, nn = farbabstand(p); ok = np.isfinite(li + re_) & (li + re_ > 3) & (li + re_ < 5.2) & frei(n, p); return np.where(ok, (li - re_) / 2, np.nan), np.where(ok, np.minimum(li, re_), np.nan), nn
 def verstoss(o, m): return int((np.isfinite(o) & ((np.abs(o) > .45) | (m < 1.05))).sum())
-MB = []; OHNE_MITTE = ('n04123.ai', 'n05613.ai', 'n05677.ai')      # Fahrbahn wird dort kurz breiter oder kreuzt Wege: der Markierung zu folgen braechte dort neues Hin und Her (scan.py 0,3-0,7 -> 1,0-2,2 m)
+MB = []; OHNE_MITTE = ('n04123.ai', 'n05613.ai', 'n05677.ai')      # Fahrbahn wird dort kurz breiter oder kreuzt Wege: der Markierung zu folgen braechte dort neues Hin und Her (gemessen 0,3-0,7 -> 1,0-2,2 m)
 def mitteln(n, F):
     """Rampe dort zur gemalten Mitte ziehen, wo sie mehr als 0,45 m daneben oder naeher als 1,05 m an einer Linie liegt; nur uebernehmen, wenn sie auf dem Asphalt bleibt und R >= 26 m"""
     alt = F; F = dicht(F); o, m, nn = lage(n, F); v0 = verstoss(o, m); w0 = float(np.nanmax(np.abs(o))) if np.isfinite(o).any() else 0.

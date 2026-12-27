@@ -1,10 +1,9 @@
 """Zeitstrecken auf öffentlichen Straßen (STRECKEN).
 
-Time Attack wie im Free Roam von AC EVO – Bögen an
-Start/Ziel, Kontrollpunkt-Markierungen, Strecken auf der Karte, „Zum Start“ im Menü; dazu Weißer Stein und Königstuhl.
+Time Attack mit Bögen an Start/Ziel, Kontrollpunkt-Markierungen, Strecken auf der Karte, „Zum Start“ im Menü; dazu Weißer Stein und Königstuhl.
 
 Strecken (STRECKEN):
-  l596           L 596 Ziegelhausen – Peterstal – Wilhelmsfeld (Kette über die Ref., Tore/KP unverändert seit 6.12.)
+  l596           L 596 Ziegelhausen – Peterstal – Wilhelmsfeld (Kette über die Ref.)
   weisser_stein  Bergstraße Dossenheim – Weißer Stein (Hauptweg / Am Weißen Stein, weisser_stein.BERGSTRASSE)
   koenigstuhl    Klingenteichstraße – Gaiberger Weg – Kohlhöferweg – Chaisenweg (K 9708/K 9710) bis vor den Königstuhl
                  (öffentliche Straße; NICHT die Rallye-Strecke auf Waldwegen aus rallye.py)
@@ -40,9 +39,9 @@ KP_BREITE = 12.0             # halbe Breite der Kontrollpunkte (m), großzügig 
 LINIE_T = 0.8                # Tiefe des Flaggenstreifens (m)
 HERE = Path(__file__).resolve().parent
 
-# mehrere Strecken. wege = Weg-IDs von unten nach oben (None = L-596-Kettenläufer kette_l596);
+# Mehrere Strecken. wege = Weg-IDs von unten nach oben (None = L-596-Kettenläufer kette_l596);
 # tor_unten/tor_oben = m ab Kettenanfang bzw. vor Kettenende; verschieben = Kontrollpunkte bis ±60 m von Einmündungen
-# und engen Kurven weg (L 596: aus, damit Tore/KP exakt wie seit 6.12. bleiben); bloecke = 2-km-Blöcke (E ungerade,
+# und engen Kurven weg (L 596: aus, damit Tore/KP unverändert bleiben); bloecke = 2-km-Blöcke (E ungerade,
 # N gerade) mit Teilen der Strecke (make_track lädt zeitstrecke.kn5 mit ihnen; build() prüft die Liste nach).
 STRECKEN = {
     "l596": dict(
@@ -85,7 +84,7 @@ def ausgabe():
 
 
 def kette_l596(roads=None):
-    """L 596 (unverändert seit 6.12.): -> (Wege von unten nach oben [(way, vorwärts)], xy (n,2) bergauf, z (n,), halbe
+    """L 596: -> (Wege von unten nach oben [(way, vorwärts)], xy (n,2) bergauf, z (n,), halbe
     Fahrbahnbreite je Punkt). Nur die Zweirichtungsfahrbahn (unten endet sie an der Einbahn-Gabel in Ziegelhausen)."""
     from collections import defaultdict
     from roads import load_roads, road_profile
@@ -433,8 +432,7 @@ def materialien(k, pre="zs", titel="ZEITSTRECKE"):
 
 
 def tor_meshes(k, tore_liste, pre="zs", nr0=0):
-    """Flaggenstreifen + je zwei Pfosten mit Tafel je Tor
-    ."""
+    """Flaggenstreifen + je zwei Pfosten mit Tafel je Tor."""
     for gi, g in enumerate(tore_liste, nr0):
         nr = np.array([-g["t"][1], g["t"][0]])
         _linie(k, g, pre, gi)

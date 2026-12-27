@@ -1,10 +1,10 @@
-"""EINE Neckar-Wasserfläche Altgebiet + Ost Stufe 1 + Ost Stufe 2 -> build/neckar_water.kn5
-. Ausgangspunkt die Sicherung
+"""EINE Neckar-Wasserfläche Altgebiet + Ost Stufe 1 + Ost Stufe 2 -> build/neckar_water.kn5.
+Ausgangspunkt ist die Sicherung
 build/install_backups/vor_ost_stufe2/build/neckar_water.kn5 (= Altgebiet + Stufe 1, neckar_water_gesamt.py):
 - Altgebiet (Zellen E < 495): Meshes Byte für Byte übernommen.
 - Stufe 1 (E >= 495, N >= 5470): Eckpunkte wie neckar_water_gesamt.stufen() neu auf das Blockwasser darunter (+UEBER) –
   ändert sich nur, wo sich das Blockwasser geändert hat (505_5470, feste Pegel am Wehr Guttenbach, neckar_pegel.py).
-- Stufe 2 (E 501–508,75 / N 5460–5470): Fläche wie build/ost2/ost2_neckar_water.py (Achse + amtliche/OSM-Flächen aus
+- Stufe 2 (E 501–508,75 / N 5460–5470): Fläche (Achse + amtliche/OSM-Flächen aus
   build/ost2/wdata), Höhe = fester Pegel der Stauhaltung (neckar_pegel.OBEN/UNTEN, geteilt an der Wehrlinie) + UEBER.
   Damit verschwindet der Kolk-Einbruch (124,6 m) und die Stufe an der Naht N 5470 liegt am Wehr.
   Hinweis: Ein Dreieck, das über die Wehrlinie reicht, wird schräg (Eckpunkte teils oben, teils unten).
@@ -35,7 +35,7 @@ def main():
     st1 = [m for m in mesh_a if int(m["name"].split("_")[1]) >= 495]
     vor = {m["name"]: np.array(m["v"], np.float32)[:, 1].copy() for m in st1}
     s1 = NWG.stufen(st1)
-    # Nur Eckpunkte über neu gebauten Blöcken (build/ost2/final_liste.txt) dürfen sich ändern; sonst alter Wert
+    # Nur Eckpunkte über neu gebauten Blöcken dürfen sich ändern; sonst alter Wert
     # (stufen() findet bei überlappendem Blockwasser je nach Suchreihenfolge ein anderes Dreieck, z. B. Wehr Neckargerach).
     neu_bl = [tuple(map(int, ln.split())) for ln in open(BUILD / "ost2" / "final_liste.txt") if ln.strip()]
     zurueck = festpegel = 0

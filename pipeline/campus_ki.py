@@ -1,6 +1,6 @@
 """Verkehrsspuren im Campusgebiet auf den neuen Belag legen: campus_ki.py EIN.aip AUS.aip KARTENORDNER
 Nur die Höhe (y) der Netzpunkte über Campus-Belag oder über Belag, den die Stufe hd_campus ausblendet, ändert sich. Alles andere bleibt Byte für Byte gleich.
-War das Netz schon einmal an die erste Fassung des Campus angepasst (24.12., Belag dort bis 25 cm neben der alten Straße), kommt es auch dort zurück auf den
+War das Netz schon einmal an die erste Fassung des Campus angepasst (Belag dort bis 25 cm neben der alten Straße), kommt es auch dort zurück auf den
 Belag, wo die geglättete Fassung die alte Fahrbahn stehen lässt (campus/ki_gebiet.wkb, nur Abschnitte, die mehr als RUECK neben dem Belag liegen).
 KARTENORDNER: fertiger Stand mit den gekürzten Blöcken, bruecken*.kn5 und campus*.kn5."""
 import lzma

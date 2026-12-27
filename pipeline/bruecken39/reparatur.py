@@ -166,7 +166,7 @@ def datei(a):
             if NB is not None and nm.startswith(("markings","gutter","fd_")):o_=naht_mit(NB,np.c_[V[:,0],ur,V[:,2]],nm);k=np.isfinite(o_);V[k,1]=o_[k];z["naht_mit"]+=int((abs(o_[k]-ur[k])>1e-4).sum())
             z["profil"]+=int((abs(V[:,1]-ur)>1e-4).sum())
         if block and nah.get("ec"):
-            # Fahrbahnecken glaetten (eckglatt.py) und einzelne Ecken an der Speyerer Strasse: nach den Profilen, vor allen Punktlisten
+            # Fahrbahnecken glaetten und einzelne Ecken an der Speyerer Strasse: nach den Profilen, vor allen Punktlisten
             E_=_K["ecken"]
             if nm.startswith(ECKEN):
                 d,j=cKDTree(E_["P"][:,:3]).query(V);k=d<.02;V[k,1]+=E_["P"][j[k],3];z["ecken"]+=int(k.sum())

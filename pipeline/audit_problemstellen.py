@@ -1,5 +1,5 @@
-"""Problemstellen-Suche in der gebauten Karte
-. Nur lesend.
+"""Problemstellen-Suche in der gebauten Karte.
+Nur lesend.
 
 Prüft die installierten KN5 (build/kn5 + Zusatzmodelle im Track-Ordner):
   1. LOCH      – Mittellinie einer Fahrstraße ohne befahrbare Physikfläche darunter (Durchfallgefahr)

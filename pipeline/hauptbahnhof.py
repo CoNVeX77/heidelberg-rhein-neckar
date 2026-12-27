@@ -7,7 +7,7 @@ Höhen stimmen; hier bekommen sie aber eigene Flächen statt der Zufallsfassade:
   - Querbahnsteighalle (Dach 118,3 m, südlich N 5472400): rundum verglast mit dunklen Pfosten
 dazu von Hand: durchgehendes Vordach vor der Ostseite der Halle und die Uhr (ohne Schrift). Das runde Treppenhaus
 an der Südostecke steckt schon im LoD2 (kurze Wandstücke) und bekommt glatten hellen Stein.
-Maße/Farben aus der Recherche vom 6.12. (OSM rel 33949, Fotos); keine Schriftzüge, keine Logos.
+Maße/Farben aus eigener Recherche (OSM rel 33949, Fotos); keine Schriftzüge, keine Logos.
 
     python hauptbahnhof.py     -> build/hauptbahnhof.kn5
 """

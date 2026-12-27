@@ -1,7 +1,6 @@
 """Parkdecks und Busdecks: befahrbares Dach eines Parkhaus-Gebäudes.
 
-Anlass: Am Dachparkplatz Rohrbach-Süd (E477195 N5468210) und am
-Busdeck des Bahnhofs Wiesloch-Walldorf (E475648 N5459872) führen Rampenbrücken auf ein Deck 6 m über dem Gelände.
+Anlass: Am Dachparkplatz Rohrbach-Süd (E477195 N5468210) und am Busdeck des Bahnhofs Wiesloch-Walldorf (E475648 N5459872) führen Rampenbrücken auf ein Deck 6 m über dem Gelände.
 Die Fahrgassen oben tragen in OSM nur `layer=2` -> die Fahrbahn fiel hinter der Rampe binnen 10 m auf Bodenhöhe
 und lief dort durch das Gebäude.
 
@@ -32,7 +31,7 @@ import shapely
 from config import OSM_DIR
 
 CACHE = OSM_DIR / "parkdecks.pkl"
-OFF = False                 # True: Modul wirkungslos (Stand vor dem 1.12.)
+OFF = False                 # True: Modul wirkungslos (alter Stand)
 
 # at: Punkt auf dem Dach (wählt das LoD2-Gebäude); ways: Deckwege, die schon geladen sind; add: Deckwege, die die
 # Extraktion nicht übernommen hat (Busspuren außerhalb des B-3-Korridors); tex: "dop" = Luftbild (Stellplatzlinien),

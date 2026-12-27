@@ -10,7 +10,7 @@ Jetzt:
   - unbefestigte Wege, die fehlten (grade4/5 …), kommen als schmaler Erdweg dazu       -> erdwege()
   - Karte: make_track.write_map zeichnet beide Arten ein                                -> karte()
 
-    python feldwege.py scan     build/feldwege/osm.pkl (build/feldwege/scan.py) -> data/osm/feldwege.pkl, Übersicht
+    python feldwege.py scan     build/feldwege/osm.pkl (OSM-Auszug) -> data/osm/feldwege.pkl, Übersicht
 Daten © OpenStreetMap-Mitwirkende (ODbL).
 """
 import pickle
@@ -34,8 +34,8 @@ KEIN_SERVICE = ("parking_aisle", "driveway", "drive-through", "emergency_access"
 W_WEG, W_STRASSE, W_ERD = 3.2, 4.5, 2.2
 KLEINBRUECKE = 12.0
 # Allmendpfad: das letzte Stück schnitt die Ecke des neuen Parkplatzes (feldparkplatz.py, liegt dort 1,1 m unter dem
-# Gelände, Hecke/Bordstein) -> vor dem Parkplatz vorbei zum Wiesenweg; Punkte in Parkplatz-Koordinaten (u längs, v quer)
-# erster Punkt neu – der Umweg bleibt oberhalb der Rampe (feldparkplatz.rampe()), statt sie zu queren
+# Gelände, Hecke/Bordstein) -> vor dem Parkplatz vorbei zum Wiesenweg; Punkte in Parkplatz-Koordinaten (u längs, v quer).
+# Der Umweg bleibt oberhalb der Rampe (feldparkplatz.rampe()), statt sie zu queren
 UMWEG = {156202534: (269500380, [(6.5, 58.0), (3.5, 50.0), (3.0, 30.0)])}
 BLOECKE = [(473, 5474), (475, 5474), (473, 5476), (475, 5476), (473, 5478), (475, 5478)]
 _D = None

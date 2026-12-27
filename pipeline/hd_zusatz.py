@@ -1,4 +1,4 @@
-"""Separat freigegebene Detailmodelle und zugehörige Lichtdefinitionen."""
+"""Separate Detailmodelle und zugehörige Lichtdefinitionen."""
 from config import BUILD
 from paket78 import digest
 import hd_export
@@ -9,7 +9,7 @@ DATA = {'extras': {'models_heidelberg.ini': ['hd18_fronten.kn5', 'hd18_hang.kn5'
                                     'hd28_detail.kn5',
                                     'hd29_detail.kn5',
                                     'hd34_licht.kn5']},
- 'sources': {'extension/ext_config.ini': ['abschluss/ext_config.ini',   # Stand 2026.12.22.1834 + Hockenheim-Asphalt bei Regen
+ 'sources': {'extension/ext_config.ini': ['abschluss/ext_config.ini',   # samt Hockenheim-Asphalt bei Regen
                                           '774c570735639c3b684ac67147b7ecca12b809ba1c0071186e78a9934eaee056'],
              'hd18_fronten.kn5': ['paket1718/kandidat/hd18_fronten.kn5',
                                   '813d528a6e9a48e1ab769ba3466770a94d4aef32ce800eb34504a8428eefba2d'],

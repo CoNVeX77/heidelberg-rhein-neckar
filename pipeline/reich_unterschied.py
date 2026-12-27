@@ -1,5 +1,5 @@
 """Unterschied des Blocks 495_5466 ohne und mit Ortsstraßen als Zusatzmodell. Verfahren: campus_unterschied.py,
-der Höhenvergleich gilt aber im ganzen Block streng (gekippte Dreiecke mit gleichem Schwerpunkt blieben sonst stehen, 25.12.).
+der Höhenvergleich gilt aber im ganzen Block streng (gekippte Dreiecke mit gleichem Schwerpunkt blieben sonst stehen).
 
     python reich_unterschied.py KARTENORDNER BAU ZIEL [ART]    -> ZIEL/reichartshausen_strassen.kn5, ZIEL/weg.pkl
 """

@@ -227,8 +227,7 @@ def _gravel_widths(gp, forest, schik):
         out = (ks * sign < -1 / 320.0) & forest
         out = ndimage.binary_dilation(out, iterations=int(35 / gp.step))
         g[out] = 20.0
-        # Anbremszone –
-        # der Auslauf beginnt ANBREMS m vor der Kurve (in Fahrtrichtung = steigende Station), dort 12 m breit.
+        # Anbremszone: der Auslauf beginnt ANBREMS m vor der Kurve (in Fahrtrichtung = steigende Station), dort 12 m breit.
         mm = int(ANBREMS / gp.step)
         vor = out.copy()
         for j in range(1, mm + 1):
@@ -240,8 +239,8 @@ def _gravel_widths(gp, forest, schik):
                 m = int((L / 2 + 30) / gp.step)
                 g[(i + np.arange(-m, m + 1)) % n] = np.maximum(g[(i + np.arange(-m, m + 1)) % n], 12.0)
         gw[sign] = g
-    # kurze Stücke zwischen zwei Auslaufzonen (< LUECKE m, z. B. zwischen dem Rechtsknick und der Ostkurve,
-    # Engstelle an der rechten Planke) beidseitig mit 8 m Kies schließen.
+    # kurze Stücke zwischen zwei Auslaufzonen (< LUECKE m, z. B. zwischen dem Rechtsknick und der Ostkurve)
+    # beidseitig mit 8 m Kies schließen.
     zone = (gw[-1] > 0) | (gw[1] > 0)
     lab, nl = ndimage.label(~zone)
     if nl and lab[0] and lab[-1] and lab[0] != lab[-1]:

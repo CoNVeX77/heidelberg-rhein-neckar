@@ -1,6 +1,5 @@
 """Nachbearbeitung des Schloss-Scans in build/landmarks.kn5.
 
--> „Ja, mach das“ (Farbe, Textur, mitgescannte Bäume).
 Der Scan (LAD BW, eine 8192er Textur) ist in voller Auflösung eingebaut; verbessert wird:
   - Farbe: die Scan-Textur ist grau-braun (bedeckter Himmel), im Spiel wirkte das Schloss blass-flieder statt
     sandsteinrot -> Weißabgleich warm, Sättigung, etwas Kontrast und Schärfe (Konstanten unten)
@@ -27,8 +26,8 @@ NAME = "schloss_heidelberg"
 ROH = BUILD / "landmarks_roh.kn5"
 OUT = BUILD / "landmarks.kn5"
 QUELLE = BUILD.parent / "import" / "sketchfab" / NAME / "src" / "tex_u1_v1.jpg"
-# im Spiel wirkte der Sandstein fliederfarben-grau (Farbton 303°,
-# Sättigung 0,10 gemessen), im Video rotbraun (22°, 0,46) -> wärmer, deutlich satter, Mitten nicht mehr aufhellen.
+# Im Spiel wirkte der Sandstein fliederfarben-grau (Farbton 303°,
+# Sättigung 0,10 gemessen), in Aufnahmen vor Ort rotbraun (22°, 0,46) -> wärmer, deutlich satter, Mitten nicht mehr aufhellen.
 # Vorher: WEISS (1.10, 1.00, 0.90), SATT 1.35, GAMMA 0.92 (Textur-Median rötlicher Pixel 15°/0,26 -> jetzt 20°/0,59).
 WEISS = (1.18, 0.95, 0.82)       # Weißabgleich R, G, B (1. Versuch 1.20/0.98/0.78, SATT 1.8: im Spiel zu orange)
 SATT = 1.55                      # Sättigung
@@ -116,7 +115,7 @@ def dds_fein(img):
 
 # Feinzone (landmarks.FEINZONE, Netze *_fein): dort hängt Laub oft an Mauern -> zusätzlich je Dreieck alles, was
 # nicht rötlich ist (G > R·a) oder dunkel und nicht rötlich (Helligkeit < b und R < G·1.08), danach Splitter < c Dreiecke.
-FEIN = (1.04, 45.0, 60)                 # gemessen 9.12.: Mauern R/G Median 1,05, Feinzone 0,80 (meist Laub)
+FEIN = (1.04, 45.0, 60)                 # gemessen: Mauern R/G Median 1,05, Feinzone 0,80 (meist Laub)
 
 
 def fein_laub(P, T, c, fein):

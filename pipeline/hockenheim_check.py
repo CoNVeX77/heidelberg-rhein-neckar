@@ -1,4 +1,4 @@
-"""Prüft das ausgelieferte KN5 und beide binären AC-KI-Linien unabhängig vom Export."""
+"""Prüft das fertige KN5 und beide binären AC-KI-Linien unabhängig vom Export."""
 import struct
 import numpy as np
 from shapely.geometry import Point

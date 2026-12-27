@@ -1,7 +1,6 @@
 """Ausgerundete Einmündungen.
 
-Der Belag einer Kreuzung ist die
-Vereinigung der Straßenbänder – die Bordsteinecken sind deshalb rechtwinklig. Für die hier genannten Knoten werden die
+Der Belag einer Kreuzung ist die Vereinigung der Straßenbänder – die Bordsteinecken sind deshalb rechtwinklig. Für die hier genannten Knoten werden die
 einspringenden Ecken mit dem Radius R ausgerundet (Belag schließen: +R, −R) und als Zusatzbelag gespeichert; der Gehweg
 weicht dort zurück, der Bordstein folgt dem Bogen.
 

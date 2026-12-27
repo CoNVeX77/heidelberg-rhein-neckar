@@ -24,8 +24,7 @@ BRANDS = {"aral": (0, 92, 170), "shell": (250, 205, 20), "esso": (215, 35, 45), 
           "hem": (20, 110, 70), "omv": (0, 80, 160), "bft": (30, 60, 140), "star": (215, 35, 40),
           "": (225, 225, 225)}
 LOD = 500.0
-# True -> tankstellen.py (Zapfsäulen mit
-# Form, Inseln parallel zur Durchfahrt, Leuchtfelder, Preismast, Rastanlagen A 5/A 6 …); False -> alter Stil, erzeugt
+# True -> tankstellen.py (Zapfsäulen mit Form, Inseln parallel zur Durchfahrt, Leuchtfelder, Preismast, Rastanlagen A 5/A 6 …); False -> alter Stil, erzeugt
 # build/sites.kn5 byteweise wie vorher.
 SCHOEN = True
 ALT_BEHALTEN = True

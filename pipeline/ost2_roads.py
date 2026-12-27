@@ -1,10 +1,10 @@
-"""Straßen der Ost-Stufe 2 (config.OST_STUFE2, 81 Blöcke E 495–509 / N 5452–5486 ohne Stufe 1) ins Netz übernehmen
-. Muster ost_roads.py (Stufe 1):
+"""Straßen der Ost-Stufe 2 (config.OST_STUFE2, 81 Blöcke E 495–509 / N 5452–5486 ohne Stufe 1) ins Netz übernehmen.
+Muster ost_roads.py (Stufe 1):
 - Hauptnetz (Autobahn bis Kreisstraße) in allen Stufe-2-Blöcken
 - Ortsdurchfahrten: Nebenstraßen in der Ortslage (Basis-DLM), die höchstens DURCH_M m von einer Bundesstraße
   (B 27, B 37, B 292, B 39) liegen. KEIN volles Ortsnetz.
 - Inselstücke: Nebenstraßen ohne Anschluss werden über OSM-Verbindungswege angeschlossen oder weggelassen
-  (ost_roads.anschluss); DROP = Brücken-Sackgassen u. ä. aus der Netzprüfung (build/ost2/netz_check.py).
+  (ost_roads.anschluss); DROP = Brücken-Sackgassen u. ä. aus der Netzprüfung.
 - Wege ganz östlich der Genauigkeitsgrenze (ost2_grenze.SCHNITT_E) werden nicht übernommen; kreuzende Wege kappt
   roads.load_roads mit AC_OST2=1 an der Grenze.
 - Quellen: Karlsruhe- und Stuttgart-Extrakt, für die hessischen Randblöcke zusätzlich build/ost2/hessen.osm.pbf
@@ -40,7 +40,7 @@ PBFS = [OSM_DIR / "karlsruhe-regbez.osm.pbf", BUILD / "bonfeld" / "stuttgart-reg
         BUILD / "ost2" / "hessen.osm.pbf"]
 DURCH_M = 150.0
 DURCH_REFS = {"B 27", "B 37", "B 292", "B 39"}
-# Netzprüfung build/ost2/netz_check.py: Inseln und Brücken-Sackgassen weglassen
+# Netzprüfung: Inseln und Brücken-Sackgassen weglassen
 DROP = {191534006, 590054298, 590054297,    # L 3410 (Hessen, nur aus dem Hessen-Extrakt, ohne Anschluss; läuft durch 493_5484)
         50892399, 853224338, 84305173,      # K 3921 bei E 508,7: Reststücke westlich der Genauigkeitsgrenze ohne Anschluss
         546284359,                          # 6-m-Zufahrt an der Genauigkeitsgrenze

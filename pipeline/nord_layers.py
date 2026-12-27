@@ -1,5 +1,4 @@
-"""Zusatzdaten der Nord-Erweiterung (config.NORD_BLOCKS: Weinheim–Laudenbach) übernehmen
-.
+"""Zusatzdaten der Nord-Erweiterung (config.NORD_BLOCKS: Weinheim–Laudenbach) übernehmen.
 
 Nutzt die Funktionen aus bonfeld_layers.py mit dem Rahmen der Nord-Blöcke und nur dem Karlsruhe-Extrakt. Gerechnet
 wird auf KOPIEN in build/nord/stage; erst am Ende werden die Dateien per Umbenennen ersetzt (Sicherung *_vor_nord).

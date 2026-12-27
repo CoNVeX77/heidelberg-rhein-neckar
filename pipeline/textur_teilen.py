@@ -1,6 +1,5 @@
 """Gemeinsame Texturen nur einmal statt in jedem Block.
 
--> „Texturen teilen testen“.
 Befund: Jeder der 347 Blöcke bringt dieselben Fassaden-, Dach-, Asphalt- usw. Texturen mit (445 Namen, gleicher Name =
 gleicher Inhalt in allen Blöcken): 3,04 GB Kopien, davon 255 MB verschieden.
 Hier: in den Block-KN5 des Streckenordners werden diese Texturen durch 4×4-Platzhalter ersetzt (Rest der Datei bleibt

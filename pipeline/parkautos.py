@@ -8,10 +8,9 @@ alle Startplätze der drei Layouts (AC_PIT/AC_START aus den installierten logic_
 Feldparkplatz Handschuhsheim (eigenes Modell), LoD2-Gebäude werden nicht geprüft (überdachte Flächen sind schon raus).
 
 Fahrzeuge: fünf EIGENE neutrale Grundformen (Kleinwagen, Limousine, Kombi, SUV, Transporter), keine Marken, keine
-Logos, keine Kennzeichen. Seit 13.12. nachmittags: gerundete Karosserie aus
-Querschnitten, Radhäuser/Türfugen/Griffe im Seitenstreifen des Atlas (Form × Farbe), Zehneck-Räder mit Lauffläche,
-Leuchten als eigene Flächen; ~216 Eckpunkte / 200 Dreiecke je Auto (vorher 102 / 66, Sicherung
-build/parkautos_vor_schoener.py); Farben nach üblicher Verteilung. Rein visuell, KEINE Kollision. Je 2-km-Block
+Logos, keine Kennzeichen. Gerundete Karosserie aus Querschnitten, Radhäuser/Türfugen/Griffe im Seitenstreifen des Atlas (Form × Farbe), Zehneck-Räder mit Lauffläche,
+Leuchten als eigene Flächen; ~216 Eckpunkte / 200 Dreiecke je Auto (vorher 102 / 66);
+Farben nach üblicher Verteilung. Rein visuell, KEINE Kollision. Je 2-km-Block
 build/parkautos/parkautos_<E>_<N>.kn5, 200-m-Zellen, Sichtweite 220 m.
 
     python parkautos.py
@@ -30,7 +29,7 @@ from zaeune import Netz, _ac, block
 AUSGABE = BUILD / "parkautos"
 LOD = 220.0
 ZELLE = 200.0
-FUELLUNG = (0.04, 0.14)            # (vorher 0.12–0.42). Anteil belegter Stellplätze je Parkplatz (gleichverteilt dazwischen)
+FUELLUNG = (0.04, 0.14)            # Anteil belegter Stellplätze je Parkplatz (gleichverteilt dazwischen)
 STELL_B, STELL_T = 2.6, 5.0        # Stellplatzraster quer / Tiefe
 GASSE_HALB = 2.9                   # halbe Gassenbreite
 START_FREI = 7.0

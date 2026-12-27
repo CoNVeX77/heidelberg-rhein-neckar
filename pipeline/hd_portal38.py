@@ -1,4 +1,4 @@
-"""L536, sechs optische Abschlussprofile für den freigegebenen P38-Tunnel."""
+"""L536, sechs optische Abschlussprofile für den P38-Tunnel."""
 from pathlib import Path
 import struct
 import numpy as np

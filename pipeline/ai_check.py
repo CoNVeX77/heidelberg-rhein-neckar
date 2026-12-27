@@ -1,5 +1,5 @@
 """Liegt die KI-Spur wirklich auf der Strecke?
-. Nur lesend.
+Nur lesend.
 
 Prüft JEDEN n-ten Punkt aller Splines aus build/traffic_pilot/fast_lane.aip gegen die INSTALLIERTE Strecke
 (Track-Ordner: Blöcke + tunnels.kn5 + übrige KN5 mit 1ROAD-Flächen):

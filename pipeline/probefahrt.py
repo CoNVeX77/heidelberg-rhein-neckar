@@ -1,12 +1,11 @@
 """Virtuelle Probefahrt über das ganze Straßennetz – ohne Spiel.
 
-in Echtzeit nicht, aber rechnerisch: Jede Straße wird auf drei
-Linien (Achse, ±1,8 m) alle 0,5 m gegen die INSTALLIERTE Fahrbahn abgetastet. Gemeldet werden
+Rein rechnerisch, nicht in Echtzeit: Jede Straße wird auf drei Linien (Achse, ±1,8 m) alle 0,5 m gegen die INSTALLIERTE Fahrbahn abgetastet. Gemeldet werden
   LUECKE    keine Fahrbahn unter der Spur (ab 2 m Länge)
   STUFE     Höhensprung zwischen zwei Nachbarpunkten (über das Profilgefälle hinaus)
   ABWEICHUNG gebaute Fahrbahn liegt deutlich neben dem Profil (Senke, Buckel, falsche Ebene)
   HINDERNIS Kollisionswand oder Ausstattung (Laterne, Schild, Bank, Leitplanke, Blitzer, Brückenmodell) in der Spur
-So wurden am 1.12. Weinheim (3,8 m Stufe), die Römerstraße und Neckargemünd gefunden – bisher je Straße von Hand.
+So wurden Fehlstellen in Weinheim (3,8 m Stufe), an der Römerstraße und in Neckargemünd gefunden.
 
     python probefahrt.py [PROZESSE=9] [haupt|alle]     -> build/probefahrt.json, Liste der Stellen (größte zuerst)
     python probefahrt.py block E N                      nur ein Block (zum Nachprüfen)

@@ -1,7 +1,6 @@
 """Theodor-Heuss-Brücke Heidelberg als eigenes Modell.
 
-Vorlage sind seine Fotos in
-referenz/2026-12-01_neuenheim (04–06) und das Luftbild (build/thb/luftbild.py). Keine Fotos als Textur.
+Vorlage sind eigene Fotos und das Luftbild. Keine Fotos als Textur.
 
 Vorher: zwei Betonkästen auf 14 dünnen Einzelstützen, geschlossene Brüstung mitten auf dem Radweg.
 Jetzt (Maße aus Luftbild/Oberflächenmodell, Achse s von Süd nach Nord, q quer, +q = Westen):
@@ -49,7 +48,7 @@ STAIR_DS = {1: 0.0, -1: -2.0}
 F0, F1, NB = 191.8, 196.3, 198.8                      # Mitteltreppe mit Wangen (s), Nordkante der Anlage
 QT, QL, QP0, QW, QF, QP1 = 16.5, 18.6, 31.6, 34.3, 35.4, 36.0   # q: Treppenkopf, Podest Süd, Kanzel ab, Wangenende, Fuß, Kanzel bis
 ZP, ZS, PAR, CHEEK, LAND, SLABP = 111.75, 109.4, 1.1, 0.35, 1.4, 0.35
-PICKET_FROM = 78.85                                   # nördlich davon Stabgeländer (Fotos 14/15), südlich Streckmetall (Foto 6)
+PICKET_FROM = 78.85                                   # nördlich davon Stabgeländer, südlich Streckmetall (nach Fotos)
 HALF = 15.2
 RAISE = 0.12                                          # Bord
 KERB = {1: 9.9, -1: 10.3}                             # Bordlinie West / Ost (Betrag)
@@ -254,7 +253,7 @@ def _stair(P, sg, zdeck):
     wall([(NB, q) for q in qo], 0.25, ramp_n(qo) + PAR, side=1)                               # Außenwand Nord
     W.quad(M_PUTZ, pt(F1, QP0, zb), pt(NB, QP0, zb), pt(NB, QP0, ZP - SLABP), pt(F1, QP0, ZP - SLABP), o(0, 1, 0))
 
-    # ---- Wange Süd: unter dem Handlauf Treppenwange, darüber die Wand der Südrampe (der Keil in Foto 15) ----
+    # ---- Wange Süd: unter dem Handlauf Treppenwange, darüber die Wand der Südrampe (sichtbar als Keil) ----
     wall([(F0, q) for q in qo], CHEEK, np.maximum(fz(qo) + 1.0, ramp_s(qo) + PAR), side=-1)
     wall([(F0, QP0), (F0, QW)], CHEEK, ZP - SLABP, side=-1)
 
@@ -265,7 +264,7 @@ def _stair(P, sg, zdeck):
         ST.add(M_CONC, [[pt(*PL[0], ZP - SLABP), pt(*PL[i], ZP - SLABP), pt(*PL[i + 1], ZP - SLABP)]], (0, 0, -1))
     wall(PL, 0.25, ZP + PAR, zb_=ZP - SLABP, side=-1, bottom=True)
     wall([(F0, QP0), (F1, QP0)], 0.25, ZP + PAR, zb_=ZP - SLABP, side=1, bottom=True)         # Brüstung über dem Treppenlauf
-    cs_, cq_ = F0 + 0.15 + d, sg * (QW + 0.38)                  # Rundstütze vor dem Ende der Südwange (Foto 15)
+    cs_, cq_ = F0 + 0.15 + d, sg * (QW + 0.38)                  # Rundstütze vor dem Ende der Südwange (nach Foto)
     zc = ZP - SLABP
     W.lathe(M_PUTZ, cs_, cq_, [(0.40, zg - 0.2), (0.40, zg + 0.55), (0.22, zg + 0.55), (0.22, zc - 0.12), (0.30, zc - 0.12), (0.30, zc)], n=12)
 
@@ -393,7 +392,7 @@ def model():
                       (p + TH + 0.1, sg * GIRD, zr), (p - TH - 0.1, sg * GIRD, zr), (0, sg, 1))
             qa_, qb_ = sorted((sg * (GIRD - 0.05), sg * (GIRD + 0.55)))
             pier.box(M_PUTZ, (p - 0.75, qa_, zr - 0.3), (p + 0.75, qb_, zt - 0.6), "xXyY")
-        # Granit-Eckquader nur an den beiden südlichen Flusspfeilern (Foto 6); die nördlichen sind glatt (Foto 14)
+        # Granit-Eckquader nur an den beiden südlichen Flusspfeilern; die nördlichen sind glatt (nach Fotos)
         zq = WATER + 0.05
         for cs in ((1, -1) if ip < 2 else ()):
             for cq in (1, -1):
@@ -407,7 +406,7 @@ def model():
                     xs = sorted((cx + cs * 0.045, cx - cs * 0.02))
                     ys = sorted((cy + cq * 0.045, cy - cq * lb))
                     pier.box(M_GRAN, (xs[0], ys[0], z0), (xs[1], ys[1], z1))
-        # Kanzeln: im Grundriss dreieckig (Luftbild), hohe Betonbrüstung, Konsole von der Vorlage am Hauptträger (Fotos 14/15)
+        # Kanzeln: im Grundriss dreieckig (Luftbild), hohe Betonbrüstung, Konsole von der Vorlage am Hauptträger (nach Fotos)
         kz = P["thb_kanzel"]
         for sg in (1, -1):
             zf = float(zside[sg](p))
@@ -523,8 +522,8 @@ def model():
         tops = {}
         for sg in (1, -1):
             qm = sg * MAST_Q[sg]
-            if _on_road(s_, qm):                                 # („die grüne Säule steht auf der
-                continue                                         # Straße“): kein Mast in der Fahrbahn der Anschlussstraßen
+            if _on_road(s_, qm):                                 # Kein Mast in der Fahrbahn
+                continue                                         # der Anschlussstraßen
             z0 = float(zside[sg](s_)) + RAISE
             mast.lathe(M_LGREEN, s_, qm, [(0.12, z0), (0.085, z0 + 9.6), (0.0, z0 + 9.65)], n=8)
             _bar(mast, M_LGREEN, (s_, qm, z0 + 9.5), (s_, qm - sg * 0.6, z0 + 9.56), 0.07, 0.07)

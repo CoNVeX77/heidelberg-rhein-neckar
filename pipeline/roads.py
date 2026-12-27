@@ -256,7 +256,7 @@ def load_roads():
         L = np.linalg.norm(np.diff(xy, axis=0), axis=1).sum()
         if r["tunnel"] and L > LONG_TUNNEL and r["hw"] in ("service", "track"):
             continue                     # lange Tiefgaragen-/Wirtschaftstunnel weglassen; Straßentunnel: tunnels.py
-        # Autobahnkurven runden; 30.11.: auch Bundes-/Land-/Kreisstraßen
+        # Autobahnkurven runden, auch Bundes-/Land-/Kreisstraßen
         # Tunnel und Ringzufahrt bleiben unverändert
         if r["hw"] in SMOOTH_CURVE_HW and not r["tunnel"] and r["id"] not in no_round and not CURVE_OFF:
             raw = np.asarray(xy, float)[:, :2]
@@ -279,8 +279,7 @@ def load_roads():
 
 
 def _widen_narrow_bridges(roads):
-    """Die 12-m-Brücke 172271718 trägt
-    wie ihre Anschlüsse width=7.5, bekam aber als Brücke keinen Standstreifen-Zuschlag (7,5 statt 11,5 m). Neben dem Deck
+    """Die 12-m-Brücke 172271718 trägt wie ihre Anschlüsse width=7.5, bekam aber als Brücke keinen Standstreifen-Zuschlag (7,5 statt 11,5 m). Neben dem Deck
     blieb eine Geländesenke, danach eine 0,6-m-Stufe. Brücke, die an BEIDEN Enden an breitere Nicht-Brücken derselben
     Klasse anschließt -> Breite = schmalere der beiden Anschlussbreiten. Aufspaltungen/Einmündungen bleiben unberührt."""
     by = {}
@@ -303,7 +302,7 @@ def _widen_narrow_bridges(roads):
 
 CURVE_FULL_HW = {"motorway", "motorway_link", "trunk", "trunk_link"}      # feste Schrittweite CURVE_STEP
 SMOOTH_CURVE_HW = CURVE_FULL_HW | {"primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link"}
-CURVE_OFF = False         # True = keine Rundung (Stand vor dem 29.11.)
+CURVE_OFF = False         # True = keine Rundung (alter Stand)
 CURVE_STEP = 4.0          # m: Zwischenpunkte so dicht, dass kein Knick > ~0,5° bleibt
 CURVE_MAX_TURN = 45.0     # °: schärfere Ecken (Abbiegen, Spitzkehre am Einzelknoten) bleiben Ecken
 CURVE_STEP_DEG = 1.5      # ° Richtungsänderung je Teilstück bei den übrigen Klassen (weniger Punkte als CURVE_STEP)
@@ -361,8 +360,7 @@ def _round_curve(xy, nodes, before=None, after=None, adaptive=False):
 
 
 LEVEL_TOL = 2.0       # m; make_road_z mischt nur Profile innerhalb dieser Höhendifferenz
-# Liegt ein Punkt in seiner Richtungsfahrbahn
-# (Autobahn), zählt das Profil der GEGENläufigen Fahrbahn nicht mehr mit. Vorher zog es über zpad (1,5 m)
+# Liegt ein Punkt in seiner Richtungsfahrbahn (Autobahn), zählt das Profil der GEGENläufigen Fahrbahn nicht mehr mit. Vorher zog es über zpad (1,5 m)
 # den linken Rand hoch/runter: Querrampe im linken Fahrstreifen bis 18 %, Welligkeit p99 41 mm statt 4 mm.
 # Nur Autobahnen und nur zusammen mit median_width.MW_SEPARATE (sonst Stufe in überlappenden Fahrbahnen; trunk wird
 # nicht versetzt, 1,7 km B-Straßen überlappen weiter -> bleiben beim alten Mischen). Aus: NO_OPPOSITE_MIX = False.
@@ -374,12 +372,10 @@ _PROFILES = {}
 _NODEZ = {}
 
 
-# Portal der kurzen Röhre 29419860 am Ende
-# der Friedrich-Ebert-Anlage – das DGM springt auf den letzten 3 m von 122,94 auf 123,39 m, die Röhre fällt danach mit
+# Portal der kurzen Röhre 29419860 am Ende der Friedrich-Ebert-Anlage – das DGM springt auf den letzten 3 m von 122,94 auf 123,39 m, die Röhre fällt danach mit
 # 2,2 % -> Kuppe, das Auto flog bei 153 km/h 1,5 m hoch. Portal auf 123,0 m, Zufahrt 35010600 gerade (_NODE_FIX).
 NODEZ_PRESET = {324240620: 123.0,
-                # Portalknoten, deren Höhe aus dem
-                # Deckel/Portalbauwerk im Geländemodell kam statt von der Fahrbahn.
+                # Portalknoten, deren Höhe aus dem Deckel/Portalbauwerk im Geländemodell kam statt von der Fahrbahn.
                 # Westtangente Weinheim, Nordende des Tunnels 101320652: Knoten lag auf dem Deckel (104,73 m), die
                 # Fahrbahn stieg im Tunnel mit 4,3 % dorthin (nur 20 m galten als bedeckt -> Gelände in der Röhre) und fiel
                 # dahinter mit 14 % in den Trog (98,4 m). Jetzt Troghöhe, Tunnel 97,27 -> 98,2 m (0,5 %).
@@ -493,19 +489,16 @@ def raw_profile(r, step=2.0):
 # Knotenfehler im Profil (Weg endete 1,3 bzw. 2,2 m neben der Höhe der Nachbarn am selben Knoten ->
 # Buckel auf der L 597 bei Seckenheim und der L 637). Weg: (Höhe Anfang, Höhe Ende, Angleichlänge in m; 0 = ganzer
 # Weg linear zwischen den Endhöhen). Gefunden mit der Knotenprüfung (build/knoten_spruenge.json).
-# Die L 597 läuft dort laut
-# Oberflächenmodell gleichmäßig auf 109,4 -> 109,0 m über zwei Brücken; das Nordende der Brücke 25357725 sackte auf
+# Die L 597 läuft dort laut Oberflächenmodell gleichmäßig auf 109,4 -> 109,0 m über zwei Brücken; das Nordende der Brücke 25357725 sackte auf
 # 106,4 m (Widerlagerloch im Gelände), dazwischen eine 3-m-Wanne. Jetzt Deck (bridges.DECK_FIX) und Zwischenstücke
 # nach DOM; die frühere Angleichung auf 108,30 m ist damit ersetzt.
 _NODE_FIX = {390159494: (109.26, 109.24, 0.0), 63405697: (109.24, 109.09, 0.0), 203976631: (109.09, 109.05, 0.0),
              1155344468: (109.05, 109.0, 0.0), 27751543: (109.09, None, 0.0), 25357723: (109.24, None, 0.0),
              27751951: (None, 109.05, 12.0),
-             # Knoten
-             # 566586337 lag auf 103,0 m (Gelände), Nachbarn und DOM 103,5–103,8 m -> 0,65 m Senke vor der Brücke.
+             # Knoten 566586337 lag auf 103,0 m (Gelände), Nachbarn und DOM 103,5–103,8 m -> 0,65 m Senke vor der Brücke.
              27323743: (None, 103.65, 0.0), 786359301: (103.65, 103.72, 0.0), 43287796: (103.65, None, 0.0),
              386555301: (None, 103.65, 0.0),
-             # Knoten 299936661/7352475033/7352475034 lagen
-             # auf 103,84 m, DOM 103,70 -> auf 103,72 m, Brückendecks 786357821/786357822 in bridges.DECK_FIX.
+             # Knoten 299936661/7352475033/7352475034 lagen auf 103,84 m, DOM 103,70 -> auf 103,72 m, Brückendecks 786357821/786357822 in bridges.DECK_FIX.
              204083718: (103.72, 103.72, 0.0), 386550037: (103.72, 103.72, 0.0), 51560241: (None, 103.72, 20.0),
              48740711: (113.98, 114.51, 0.0),
              # Anschlüsse der BBC-Behelfsbrücke (B 38 Mannheim, bridges.DECK_FIX) – das Geländemodell
@@ -522,8 +515,7 @@ _NODE_FIX = {390159494: (109.26, 109.24, 0.0), 63405697: (109.24, 109.09, 0.0), 
              # Weinheim, L 3408 – Anschluss hinter der Bahnbrücke 5074066 begann 3,8 m unter
              # dem Deck (Geländeloch am Widerlager); das Auto fiel dort durch die Fahrbahn.
              61951139: (114.2, None, 0.0),
-             # Heidelberg, Römerstraße – die Zufahrten sackten
-             # vor der Brücke um 2–3 m ab (113,1 -> 111,1 m), das Deck liegt auf 113,9 m.
+             # Heidelberg, Römerstraße – die Zufahrten sackten vor der Brücke um 2–3 m ab (113,1 -> 111,1 m), das Deck liegt auf 113,9 m.
              43126311: (None, 113.9, 0.0), 121672177: (None, 113.9, 0.0), 79368601: (113.9, 113.9, 0.0),
              # Neckargemünd hinter der Brücke 384801067 – auf 3 m sprang das Profil von 120,0/120,3 auf 120,9 m.
              199833196: (120.3, 120.47, 0.0), 343509071: (120.47, 120.55, 0.0), 343799784: (120.55, None, 0.0),
@@ -532,8 +524,8 @@ _NODE_FIX = {390159494: (109.26, 109.24, 0.0), 63405697: (109.24, 109.09, 0.0), 
              291621487: (None, 109.55, 0.0),
              # Anschluss an die B-3-Brücke 24900903 (bridges.DECK_FIX) nach DOM
              61513844: (110.85, 110.89, 0.0), 454044919: (110.10, 110.85, 0.0), 156623053: (None, 110.85, 0.0),
-             # A-5-Rampen vor der Bahnbrücke 143862038 (E473402 N5473701)
-             # – der Zusammenfluss lag 0,7 m tief (115,2 m, Geländeloch am Widerlager) zwischen 115,9 und 116,1 m
+             # A-5-Rampen vor der Bahnbrücke 143862038 (E473402 N5473701):
+             # der Zusammenfluss lag 0,7 m tief (115,2 m, Geländeloch am Widerlager) zwischen 115,9 und 116,1 m
              143862043: (None, 116.0, -25.0), 193141896: (None, 116.0, -25.0), 1166311327: (116.0, 116.0, 0.0),
              # Zufahrten auf den Messplatz Kirchheim enden genau auf der Platzebene (flat_areas)
              26709318: (None, 107.868, 0.0), 26709322: (None, 106.606, 0.0), 26709334: (None, 106.477, 0.0),
@@ -543,8 +535,7 @@ _NODE_FIX = {390159494: (109.26, 109.24, 0.0), 63405697: (109.24, 109.09, 0.0), 
              # Portalhöhe statt über die alte Kuppe: Westtangente Nord (Trog, die ersten 80 m), Zufahrt Schlossbergtunnel
              # (19 m, ganz), Zufahrt Branichtunnel (die letzten 30 m vor dem Portal).
              159995438: (98.2, None, -80.0), 24635980: (123.5, None, 0.0), 450333730: (None, 120.55, -30.0),
-             # Zufahrt durchs Brückentor stieg erst mit
-             # 6 %, auf den letzten 7 m mit 16 % zum Deck (112,90 m) -> gleichmäßig 10,6 % über beide Wegstücke.
+             # Zufahrt durchs Brückentor stieg erst mit 6 %, auf den letzten 7 m mit 16 % zum Deck (112,90 m) -> gleichmäßig 10,6 % über beide Wegstücke.
              14328813: (None, 111.92, 0.0), 541333757: (111.92, None, 0.0)}
 
 
@@ -573,8 +564,7 @@ def _node_fix(key, xy, z):
     return xy, z + (za - z[0]) * u * u * (3 - 2 * u) + (zb - z[-1]) * v * v * (3 - 2 * v)
 
 
-# Die
-# Zufahrt fiel auf den letzten 6 m mit 12 % auf die Portalhöhe, der Tunnel läuft mit -0,35 % weiter (Tunnelwege laufen
+# Die Zufahrt fiel auf den letzten 6 m mit 12 % auf die Portalhöhe, der Tunnel läuft mit -0,35 % weiter (Tunnelwege laufen
 # nicht durch chains). Weg: (Steigung am Anfang, Steigung am Ende) -> ganzes Profil als kubische Ausrundung zwischen
 # den eigenen Endhöhen.
 _HERMITE = {150851808: (0.005, -0.0035)}
@@ -770,8 +760,7 @@ def make_road_z(cand, fallback):
             beyond_z = np.minimum(beyond_z, np.where(hit, cz, np.inf).min(1))
         # Nur Straßen derselben Höhenebene mischen (Autobahnkreuze: Rampe neben Damm/Brückenende).
         # Maßgeblich ist die relativ nächste Straße; Abweichung > LEVEL_TOL -> andere Ebene, nicht mischen.
-        # Bisher ging die Höhe JEDER Station
-        # unverändert in das gewichtete Mittel ein – am Hang zieht das jeden Punkt zur nächsten Station (Treppe im
+        # Bisher ging die Höhe JEDER Station unverändert in das gewichtete Mittel ein – am Hang zieht das jeden Punkt zur nächsten Station (Treppe im
         # 2-m-Takt der Profilstationen); das 3-m-Fahrbahnnetz tastete sie als 6–8-m-Wellen ab (K 9710 10 %: ±1,8 cm,
         # gebaut 26 mm rau gegen 5 mm im Flachen). Jetzt liefert jede Station die Höhe ihres Profilstücks am
         # Fußpunkt des Punkts (Stück zur Nachbarstation, das näher liegt) – exakt linear längs, Mischung wie bisher.
@@ -790,8 +779,7 @@ def make_road_z(cand, fallback):
         ws = w.sum(1)
         zm = (w * zst).sum(1) / np.maximum(ws, 1e-12)
         result = np.where(ws > 0, zm, out)
-        # Hinter dem
-        # Brückenende fiel die Fläche auf das Gelände zurück; am Tunnelportal/Hang liegt das bis 2 m ÜBER dem Deck und
+        # Hinter dem Brückenende fiel die Fläche auf das Gelände zurück; am Tunnelportal/Hang liegt das bis 2 m ÜBER dem Deck und
         # ragte als Buckel durch die Brückenfahrbahn. Dort höchstens die Höhe des Wegs am Brückenende (das Deck trägt).
         lid = (ws == 0) & np.isfinite(beyond_z) & (out > beyond_z - 0.03)
         result = np.where(lid, beyond_z - 0.03, result)

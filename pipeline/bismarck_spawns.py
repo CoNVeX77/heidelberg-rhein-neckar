@@ -1,6 +1,5 @@
 """Startplätze oben auf dem Bismarckplatz.
-Ersetzt die 99 Stellplätze der
-Tiefgarage (parkhaus.stellplaetze) als Plätze 2–100.
+Ersetzt die 99 Stellplätze der Tiefgarage (parkhaus.stellplaetze) als Plätze 2–100.
 
 Fläche: OSM-Platz „Bismarckplatz“ (way 565322208) ohne Fahrbahnen (Hauptstraßen + 3 m, Busspuren + 1,2 m) und Gebäude
 -> data/osm/bismarck_frei.wkb (drei Inseln, ~7.900 m²). Raster 6,4 x 3,2 m, Blick nach Nordnordwest.

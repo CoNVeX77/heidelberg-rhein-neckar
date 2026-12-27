@@ -1,7 +1,6 @@
 """Alte Brücke Heidelberg (Karl-Theodor-Brücke) mit Brückentor – eigenständig gestaltet.
 
-Vorher: Betonbalken auf sechs eckigen
-Stützen, das Tor ein flacher LoD2-Block quer über der Fahrbahn (mit Kollision -> Brücke von Süden nicht befahrbar).
+Vorher: Betonbalken auf sechs eckigen Stützen, das Tor ein flacher LoD2-Block quer über der Fahrbahn (mit Kollision -> Brücke von Süden nicht befahrbar).
 
 Nachbau frei nach dem Vorbild (keine Fotos als Textur, Maße aus OSM/LoD2/DOM):
   - neun Bögen aus rotem Sandstein (Material „burgwall“ wie Schloss/Tiefburg), acht Pfeiler mit spitzen Vorlagen

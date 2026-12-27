@@ -25,8 +25,7 @@ from config import OSM_DIR
 
 FILE = OSM_DIR / "kirchheim_roads.pkl"
 BOX = (475350.0, 5469150.0, 476350.0, 5469750.0)          # E min, N min, E max, N max
-# Hardtstraße, Querstraße 26708821 und die
-# drei kurzen Zufahrten auf den Messplatz (flat_areas.messplatz_kirchheim) – nur diese Wege, keine Feldwege.
+# Hardtstraße, Querstraße 26708821 und die drei kurzen Zufahrten auf den Messplatz (flat_areas.messplatz_kirchheim) – nur diese Wege, keine Feldwege.
 MESSPLATZ_IDS = {26708821, 26709382, 26709383, 26709318, 26709322, 26709334}
 PED_WIDTH = 4.0
 SIDEWALK_W = 2.2                                           # wie build.SIDEWALK_W

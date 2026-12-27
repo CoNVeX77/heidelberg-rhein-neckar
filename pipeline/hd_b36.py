@@ -1,5 +1,4 @@
-"""B 36 über die Casterfeldstraße in Mannheim: Deck und Rampen auf die Höhe des Oberflächenmodells heben
-.
+"""B 36 über die Casterfeldstraße in Mannheim: Deck und Rampen auf die Höhe des Oberflächenmodells heben.
 
 Der Brückenweg endet in den Kartendaten 7 m vor dem Widerlager, das Anschlussstück nahm die Höhe der Unterführung an. Das Deck
 fiel nach Süden 1,6 m zu tief ab, dahinter kippten zwei Äste gegeneinander. Die Pakete P36 bis P38 prüfen ihren Eingangsblock

@@ -1,6 +1,6 @@
 """Stützmauern aus OpenStreetMap als Geländekante im Blockbau.
 
-Anlass: Fotos von der Neuenheimer Landstraße (referenz/2026-12-01_neuenheim, 16–22): bergseitig steht direkt
+Anlass: eigene Fotos von der Neuenheimer Landstraße: bergseitig steht direkt
 hinter dem Gehweg eine 3–8 m hohe Mauer aus rotem Sandstein, darüber liegen die Terrassen mit den Häusern. Im Modell
 verschmierte das geglättete Geländenetz diese Stufe zu einer 6 m breiten Rasenböschung.
 
@@ -33,8 +33,7 @@ MIN_H = 1.0           # niedrigere Stufen bleiben Böschung
 SNAP = 2.5            # so weit darf die OSM-Linie quer zur Stufe im Geländemodell verschoben werden
 REACH = 3.0           # freies Gelände bis hier wird auf die Ebene unten/oben gezogen
 MATERIAL = "mauer_sandstein"
-# Zufahrt Adenauerplatz (Weg 24635975) –
-# bergseitig (Süd) steigt das DGM 2–4 m neben dem Fahrbahnrand um 3–8 m; ohne OSM-Mauer wurde daraus eine steile
+# Zufahrt Adenauerplatz (Weg 24635975): bergseitig (Süd) steigt das DGM 2–4 m neben dem Fahrbahnrand um 3–8 m; ohne OSM-Mauer wurde daraus eine steile
 # Rasenböschung, über die der Gehweg hochlief. Von Hand gesetzte Mauerlinien laufen wie OSM-Mauern durch _runs
 # (an die DGM-Stufe geschoben, nur wo die Stufe >= MIN_H), gelten aber auch außerhalb von AKTIV.
 EXTRA = [

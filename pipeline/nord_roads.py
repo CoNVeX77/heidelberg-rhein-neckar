@@ -1,5 +1,4 @@
-"""Straßen der Nord-Erweiterung (config.NORD_BLOCKS: B 3 / A 5 Weinheim–Laudenbach) ins Netz übernehmen
-.
+"""Straßen der Nord-Erweiterung (config.NORD_BLOCKS: B 3 / A 5 Weinheim–Laudenbach) ins Netz übernehmen.
 
 Wie bonfeld_roads.py, aber mit der Regel des Kartenrests statt „alle Straßen“:
 - Hauptnetz (Autobahn bis Kreisstraße) in allen Nord-Blöcken

@@ -1,5 +1,4 @@
 """Vorschaubild eines Layouts (ui/<layout>/preview.png): Luftbild über das GANZE Layoutgebiet mit Straßennetz.
-–
 Vorher schnitt make_track für jedes Layout dieselbe 1-km-Kachel 477_5475 aus.
 
     bild(blocks, roads)  -> PIL-Bild 1024 x 576: Rahmen um die Detail-Blöcke, auf 16:9 erweitert; Kacheln außerhalb des

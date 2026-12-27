@@ -481,12 +481,11 @@ def layout_spawns(roads, kind, blocks=None):
         first = teleports.home_spawn(roads)
     if blocks is None:
         blocks = set(tiles_2km())
-    # Plätze 2–100 stehen auf den 99 Stellplätzen der Tiefgarage Bismarckgarten (parkhaus.py), wenn das
-    # Layout deren Detailblock hat; sonst (Autobahn-Layout) wie bisher einzeln auf Parkplätzen über die Karte verteilt.
-    # statt der Tiefgarage jetzt oberirdisch auf den Inseln des Bismarckplatzes (bismarck_spawns.py).
+    # Plätze 2–100 auf den Inseln des Bismarckplatzes (bismarck_spawns.py); fehlt dem Layout der Detailblock,
+    # einzeln auf Parkplätzen über die Karte verteilt.
     import bismarck_spawns
     bp = bismarck_spawns.plaetze(N_PITS - 1)
-    # Plätze 2–100 stehen in den Buchten des neuen Parkplatzes im Handschuhsheimer Feld (feldparkplatz.py).
+    # Plätze 2–100 stehen bevorzugt in den Buchten des Parkplatzes im Handschuhsheimer Feld (feldparkplatz.py).
     import feldparkplatz
     fp = feldparkplatz.plaetze(N_PITS - 1) if feldparkplatz.BLOCK in set(blocks) else []
     if len(fp) == N_PITS - 1:
@@ -749,8 +748,7 @@ def main():
             continue
         names = [f"logic_{lid}.kn5"] + [f"block_{e}_{n}.kn5" for e, n in sorted(blocks)]
         # Befahrbarer GP-Kurs in der Gesamtkarte; Rennlogik im eigenen Layout.
-        # GP mit Abzweigen + alte
-        # Waldschleife + Schikanen aus hockenheim_komplett.py, Tribünen ohne die Teile auf der alten Trasse.
+        # GP mit Abzweigen + alte Waldschleife + Schikanen aus hockenheim_komplett.py, Tribünen ohne die Teile auf der alten Trasse.
         _hk = BUILD / "hockenheim" / "komplett"
         _hk_files = ("hockenheim_course_komplett.kn5", "hockenheim_altkurs.kn5", "hockenheim_altkurs_schik.kn5")
         _hv_alt = BUILD / "hockenheim" / "package" / "hockenheim_venue_alt.kn5"

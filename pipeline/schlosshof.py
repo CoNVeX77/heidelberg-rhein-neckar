@@ -1,6 +1,5 @@
 """Schlosshof Heidelberg: Sandstein-Kopfsteinpflaster statt Asphaltoptik (schlosshof.kn5).
-Der Hof steckt als befestigte Fläche in
-data/osm/paved_extra.wkb und wird deshalb im Block 479_5472 als Fahrbahn (1ROAD, Asphalt) gebaut. Darüber liegt jetzt
+Der Hof steckt als befestigte Fläche in data/osm/paved_extra.wkb und wird deshalb im Block 479_5472 als Fahrbahn (1ROAD, Asphalt) gebaut. Darüber liegt jetzt
 3 cm höher ein Pflasternetz ohne Kollision (gefahren wird weiter auf der Fahrfläche darunter, Haftung unverändert).
 Textur rein prozedural (keine Fotos).
 

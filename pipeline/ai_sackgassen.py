@@ -1,6 +1,6 @@
 """Kurze Sackgassen-Spuren im KI-Netz finden.
 
-Replay 30.11. 20:49: Verkehrsautos erschienen 150-200 m vor dem Spieler auf 24-48 m kurzen Spurstücken ohne
+Anlass: Verkehrsautos erschienen 150-200 m vor dem Spieler auf 24-48 m kurzen Spurstücken ohne
 Fortsetzung, fuhren ans Ende, verschwanden und erschienen sofort wieder am Anfang desselben Stücks (im Spiel: ständiges
 Wenden). Maß: „freie Strecke voraus“ = eigene Länge + längste Fortsetzung (ConnectEnd/Junctions), gedeckelt.
 

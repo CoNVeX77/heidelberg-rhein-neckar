@@ -1,17 +1,14 @@
-"""Feste Neckar-Pegel je Stauhaltung im Blockwasser um das Wehr Guttenbach
-. Vorher bekam jede Wasserfläche (vegwater, ohne amtliche Höhe) ihr eigenes
-Gelände-Perzentil -> am Wehr lagen Teilflächen auf 131,4 / 132,9 / 133,2 m, und die Neckar-Überlagerung sprang an der
+"""Feste Neckar-Pegel je Stauhaltung im Blockwasser um das Wehr Guttenbach.
+Vorher bekam jede Wasserfläche (vegwater, ohne amtliche Höhe) ihr eigenes Gelände-Perzentil -> am Wehr lagen Teilflächen auf 131,4 / 132,9 / 133,2 m, und die Neckar-Überlagerung sprang an der
 Blocknaht N 5470.
 Jetzt: Wasserflächen im Neckar-Korridor (Achse ± KORRIDOR m) im Rahmen E 501–509 / N 5460–5472 werden an der Wehrlinie
 (Querschnitt durch WEHR_P, ± SCHNITT m) geteilt; jedes Teilstück bekommt OBEN bzw. UNTEN (= Blockwasser-Höhe), je
 nachdem ob es näher an der Achse OBERHALB oder UNTERHALB des Wehrs liegt (Achse = OSM-Neckar, data/water/
 neckar_axis_ost2.wkb; Teile: 3 = Neckar oberhalb bis E 509,4, 1/2 = Wehrarm und Schleusenkanal, 0 = unterhalb).
-Pegel aus dem DGM im Wasser (build/ost2/neckar_pegel_dgm.log): oberhalb Median 133,18 (90 % 133,35);
+Pegel aus dem DGM im Wasser: oberhalb Median 133,18 (90 % 133,35);
 unterhalb 505_5470 Median 128,01, 503_5470 127,76; Bestand 503_5470/503_5472 an der Naht N 5472: 127,86/127,87.
-OBEN 133,33 (wie die Stufe-1-Blockwasser oberhalb), UNTEN 128,10 (zuerst 127,95; dabei lag mehr Gelände über dem
-Wasser als vorher -> 128,10, build/ost2/tor6_unten_wahl2.log; Blockwasser-Naht zu 503_5472 (127,86) 0,24 m, die
-Überlagerung ist an der Naht durchgehend).
-Nachtrag 15.12. ~16:45 (Messung build/ost2/neckar_oberwasser_flaeche.log): Die Zuordnung nach Achsenabstand gab eine
+OBEN 133,33 (wie die Stufe-1-Blockwasser oberhalb), UNTEN 127,86 (= Blockwasser 503_5472 an der Naht N 5472).
+Eine Zuordnung nach Achsenabstand gab eine
 17.581-m²-Fläche westlich der Schleuse (E505480 N5470086, DGM-Median 133,13) dem Unterwasser -> 5 m Gelände über dem
 Wasser. Jetzt: Teilung am Wehr-Querschnitt UND am unteren Schleusentor (Schleusenkanal s≈215 m, E505507 N5470022),
 Zuordnung je Teilstück nach dem DGM-Median im Stück (über/unter der Mitte beider Pegel). Die Überlagerung
@@ -26,7 +23,7 @@ from shapely.ops import linemerge, split, substring
 AKTIV = True
 RAHMEN = shapely.box(501000.0, 5460000.0, 509000.0, 5472000.0)
 KORRIDOR = 250.0
-OBEN, UNTEN = 133.33, 127.86   # UNTEN 15.12. ~16:50 von 127,95 auf 128,10: Gelände über Wasser wie vorher (tor6_unten_wahl2.log)
+OBEN, UNTEN = 133.33, 127.86
 # UNTEN 128,10 -> 127,86 = Blockwasser 503_5472 an der Naht N 5472 (vorher 0,24-m-Stufe im
 # Wasser). Das Flussbett, das dann (wie vorher schon bei 128,10) über dem Spiegel lag, senkt bett_absenken() in build.py ab.
 WEHR_P = shapely.Point(505465.0, 5469970.0)    # zwischen Krone E505424 N5469941 und Kolk E505505 N5469999
@@ -41,8 +38,7 @@ def _achse():
     if "up" not in _C:
         p = Path(__file__).resolve().parents[1] / "data" / "water" / "neckar_axis_ost2.wkb"
         if not p.exists():
-            # nicht mehr stumm ohne feste Pegel weiterbauen (Datei fehlte einmal: 8 Neckar-
-            # Blöcke bekamen wieder Perzentil-Pegel). Mit AKTIV muss die Achse da sein.
+            # Nicht stumm ohne feste Pegel weiterbauen, sonst bekommen die Neckar-Blöcke Perzentil-Pegel. Mit AKTIV muss die Achse da sein.
             if AKTIV:
                 raise FileNotFoundError(f"neckar_pegel: {p} fehlt (AKTIV=True)")
             _C.update(up=None, dn=None, k=shapely.Polygon(), cut=None)

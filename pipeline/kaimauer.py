@@ -1,7 +1,6 @@
-"""Kaimauern: Gelände + Fahrbahn an senkrechten Kaikanten auf Kaihöhe
-.
+"""Kaimauern: Gelände + Fahrbahn an senkrechten Kaikanten auf Kaihöhe.
 
-Vorher (Altbestand seit Stufe 1, Tor 6 vom 15.12.): Neckarlauer Eberbach (OSM 75074640, highway=service, Pflaster, Parkplätze
+Vorher: Neckarlauer Eberbach (OSM 75074640, highway=service, Pflaster, Parkplätze
 bis an die Kaikante) – die Kaimauer ist im DGM (1 m) eine 2 m breite Schräge 123,25 -> 122,0; der Fahrbahnrand (1ROAD c3)
 folgte ihr und lag auf 140 m Länge bis 0,2 m unter dem Blockwasser (122,26) bzw. der Neckar-Überlagerung (122,41).
 Luftbild (data/dop_hi/498_5478): senkrechte Kaimauer, Parkreihe bis an die Kante. Nicht betroffen: die Slipanlage

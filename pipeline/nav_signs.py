@@ -19,13 +19,12 @@ import numpy as np
 import shapely
 from PIL import Image, ImageDraw
 
-# außerorts 300 m statt 150 m, innerorts 120 m statt 60 m;
+# Ankündigung außerorts ab 300 m, innerorts ab 120 m;
 # passt der Abstand nicht (Kreuzung/Knick davor), die nächstkürzere Stufe
 ADV_OUT, ADV_IN = (300, 200, 150, 100), (120, 80, 60)   # m: Ankündigung vor dem Kreisverkehr außerorts / innerorts
 ADV_HW = {"trunk", "primary", "secondary", "tertiary", "trunk_link", "primary_link", "secondary_link"}
 ADV_HW_OUT = ADV_HW | {"tertiary_link", "unclassified"}  # außerorts auch kleine Verbindungsstraßen
-# Entfernungstafel (angelehnt an Zeichen 453)
-# CONF_M hinter jeder ausgeschilderten Kreuzung außerorts – bis zu drei Ziele geradeaus mit Kilometern
+# Entfernungstafel (angelehnt an Zeichen 453): CONF_M hinter jeder ausgeschilderten Kreuzung außerorts – bis zu drei Ziele geradeaus mit Kilometern
 CONF_M = 150.0
 CONF_HW = {"trunk", "primary", "secondary", "tertiary"}
 ENTRY_HW = ADV_HW | {"tertiary_link", "unclassified", "residential", "living_street", "motorway_link"}
@@ -232,8 +231,7 @@ class Nav:
                         if self._ankuendigung(i, end, back, dist):
                             fern = dist
                             break
-                # an JEDER
-                # Zufahrt, auch Wohnstraßen; entfällt nur, wenn die Ankündigung oben schon in diesem Bereich steht
+                # An JEDER Zufahrt, auch Wohnstraßen; entfällt nur, wenn die Ankündigung oben schon in diesem Bereich steht
                 if fern is None or fern > 100:
                     for dist in NAH_M:
                         if self._ankuendigung(i, end, back, dist, nah=True):
@@ -568,7 +566,7 @@ class Nav:
             n_tert = sum(f <= F_TERT for f in nbrs[a].values())
             # Wegweiser nur an Knoten mit echter Richtungswahl zwischen klassifizierten Straßen:
             # innerorts drei Äste Bundes-/Landesstraße, außerorts drei Äste ab Kreisstraße; Kreisverkehre immer
-            # innerorts auch Kreuzungen dreier Kreisstraßen (vorher nur Bundes-/Landesstraßen)
+            # Innerorts auch Kreuzungen dreier Kreisstraßen (vorher nur Bundes-/Landesstraßen)
             if a not in ring and n_tert < 3:
                 continue
             # günstigster Abzweig je Ziel
@@ -579,8 +577,7 @@ class Nav:
             for ai, (b, c, ln, i, sa, sb) in enumerate(lst):
                 r = roads[i]
                 if r["hw"] == "motorway" and not r["tunnel"]:
-                    # blaue Entfernungstafel
-                    # hinter jedem Knoten
+                    # Blaue Entfernungstafel hinter jedem Knoten
                     m = ok & (pick == ai)
                     km = ln_tot[ai] / 1000.0
                     cand = sorted((float(km[j]), int(rank[j]), targets[j][0]) for j in np.where(m)[0]

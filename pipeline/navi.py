@@ -1,5 +1,5 @@
-"""Navigation für die Strecke -> build/navi_netz.txt + build/navi.lua
-Auswahl: Navi im Spiel, automatisch vom Server,
+"""Navigation für die Strecke -> build/navi_netz.txt + build/navi.lua.
+Navi im Spiel, automatisch vom Server geladen;
 Ziele aus Ortsliste, Straßensuche, Klick auf die Karte und zu anderen Spielern.
 
 Routing-Graph aus dem gebauten Straßennetz (roads.load_roads – dieselben Wege wie in der Karte):

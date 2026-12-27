@@ -44,7 +44,7 @@ def _tile(t):
             if not trk.is_empty:
                 tmask = features.rasterize([trk], out_shape=(1000, 1000), transform=tf).astype(bool)
     for nm in ("stift_paved.wkb", "peterstal_paved.wkb", "feuerwache_paved.wkb",
-               "rast_paved.wkb", "steinsberg_frei.wkb", "burgen_frei.wkb") + __import__("ns_burgen").frei_dateien():                                         # Rastanlagen (rastanlagen.py)          # keine Bäume auf Parkplätzen/Wendeflächen
+               "rast_paved.wkb", "steinsberg_frei.wkb", "burgen_frei.wkb") + __import__("ns_burgen").frei_dateien():                                         # keine Bäume auf Parkplätzen/Wendeflächen
         zp = BUILD.parent / "data" / "osm" / nm
         if zp.exists():
             zg = shapely.from_wkb(zp.read_bytes()).buffer(2).intersection(tb)

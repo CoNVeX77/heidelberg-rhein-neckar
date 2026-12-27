@@ -1,5 +1,4 @@
 """Türme, Masten und Schornsteine als einfache Drehkörper.
--> „türme und schornsteine“.
 
 Je Bauwerk: Position (WGS84 aus OSM/Wikipedia), Abschnitte (Höhe unten, Höhe oben, Radius unten, Radius oben, Material)
 und Scheiben (Plattformen). Höhen in m über Gelände. Belegt sind meist nur Gesamthöhe und Lage; Zwischenmaße sind aus
@@ -41,7 +40,7 @@ def teller(z, r, d=1.0, mat="beton", r_unten=None):
 # name: dict(pos=(Breite, Länge), teile=[(z0, z1, r0, r1, Material)], quelle=…)
 TUERME = {}
 
-# --- Königstuhl (Recherche 6.12.: Lage OSM-Wege 123528725 / 123530057 / 123530446; belegt: Höhen 82 / 102 / 80 m,
+# --- Königstuhl (Lage OSM-Wege 123528725 / 123530057 / 123530446; belegt: Höhen 82 / 102 / 80 m,
 # SWR-Plattform 30 m, Telekom-Schaft Ø 7,5 m, 4 bzw. 7 Plattformen; alle Zwischenmaße aus Fotos geschätzt, ±15 %)
 TUERME["fernsehturm_koenigstuhl"] = dict(pos=(49.40373, 8.72843), teile=(
     [(0, 22, 2.6, 2.4, "beton"), (22, 23.2, 2.4, 4.8, "beton"), (23.2, 28.5, 4.8, 4.8, "beton"),
@@ -55,14 +54,14 @@ TUERME["us_turm_koenigstuhl"] = dict(pos=(49.40237, 8.73287), teile=(
     + [t for z in (32, 39, 45, 51, 57, 62) for t in teller(z, 5.8, 1.0, "beton_hell")] + teller(67, 5.2, 1.0, "beton_hell")
     + [(67, 71, 2.0, 2.0, "beton_hell"), (71, 80, 0.15, 0.15, "stahl")]))
 
-# --- Mannheim (Recherche 6.12.). Fernmeldeturm: OSM-Weg 164048735; belegt (Wikipedia/VDE): 217,8 m, Betonschaft bis
+# --- Mannheim. Fernmeldeturm: OSM-Weg 164048735; belegt (Wikipedia/VDE): 217,8 m, Betonschaft bis
 # 166,2 m, Ø 13,3 m unten / 4,6 m oben, Korb ~121–139 m mit größtem Ø 30,1 m, Plattformen 145,4 / 153,2 / 160,4 m;
 # Korbform und Plattform-Ø geschätzt.
 TUERME["fernmeldeturm_mannheim"] = dict(pos=(49.4869345, 8.4921731), teile=(
     [(0, 166.2, 6.65, 2.3, "beton_hell"), (116, 124, 4.0, 15.05, "stahl"), (124, 130, 15.05, 15.05, "dunkel"),
      (130, 139, 10.7, 9.2, "stahl")] + teller(145.4, 5.5, 1.0, "beton_hell") + teller(153.2, 5.0, 1.0, "beton_hell")
     + teller(160.4, 4.5, 1.0, "beton_hell") + ringe(166.2, 217.8, 0.9, 10, "weiss", "rot")))
-# Wasserturm Mannheim: seit 6.12. eigenes Modell mit Fassade (wasserturm.py), hier entfernt.
+# Wasserturm Mannheim: eigenes Modell mit Fassade (wasserturm.py).
 # Großkraftwerk (GKM) – Schornsteine: Lage OSM, Höhen belegt (180/200/200/180 m), Fuß-Ø aus OSM-Umriss,
 # Kopf-Ø und Farbe geschätzt (Beton, oben dunkler Ring). Müllheizkraftwerk Friesenheimer Insel: 196 m (belegt).
 for _n, _pos, _h, _r in (("gkm_kamin_6", (49.4456538, 8.4876405), 180, 6.8), ("gkm_kamin_7", (49.4435457, 8.5026325), 200, 6.9),
@@ -70,7 +69,7 @@ for _n, _pos, _h, _r in (("gkm_kamin_6", (49.4456538, 8.4876405), 180, 6.8), ("g
                           ("mhkw_kamin", (49.5225056, 8.4539888), 196, 6.5)):
     TUERME[_n] = dict(pos=_pos, teile=[(0, _h - 6, _r, _r * 0.62, "beton_hell"), (_h - 6, _h, _r * 0.62, _r * 0.6, "dunkel")])
 
-# --- Umland (Recherche 6.12., Lage OSM/Wikipedia; belegt jeweils die Gesamthöhe, Durchmesser/Farben meist geschätzt)
+# --- Umland (Lage OSM/Wikipedia; belegt jeweils die Gesamthöhe, Durchmesser/Farben meist geschätzt)
 def _kamin(h, r, mat="beton_hell", kopf="dunkel"):
     return [(0, h - 5, r, r * 0.62, mat), (h - 5, h, r * 0.62, r * 0.6, kopf)]
 
@@ -110,7 +109,7 @@ def _utm():
 
 
 def lod2_mask(ke, kn, c, radius=4.0):
-    """True je LoD2-Gebäude (Zentren c), das durch einen Turm ersetzt wird. Geprüft 6.12.: an allen zehn Standorten
+    """True je LoD2-Gebäude (Zentren c), das durch einen Turm ersetzt wird. Geprüft: an allen zehn Standorten
     liegt genau ein LoD2-Körper mit Zentrum < 1,5 m am Turm (51001_* bzw. 31001_21xx), der nächste ist ≥ 10 m weg."""
     m = np.zeros(len(c), bool)
     for k, (e, n) in _utm().items():

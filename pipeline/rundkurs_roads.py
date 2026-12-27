@@ -1,9 +1,9 @@
 """Haager Straße (Haag <-> Schönbrunn) als befahrbare Straße - Lückenschluss für die große Runde.
 
-große Runde um die Karte "mit Nordost-Stück". L 595 (Haag) und K 4105 (Schönbrunn) verlassen beide
+L 595 (Haag) und K 4105 (Schönbrunn) verlassen beide
 am Ostrand die Karte; dazwischen liegt in Wirklichkeit der asphaltierte Wirtschaftsweg "Haager Straße" (OSM-Wege
 109392063, 966525304, 966525303, 31523392 in tracks.pkl) und im Ort Schönbrunn dessen Fortsetzung als Wohnstraße
-(nicht im Datenbestand, hier aus dem Luftbild abgegriffen). Verlauf: build/rundkurs/trasse.py -> trasse.json.
+(nicht im Datenbestand, hier aus dem Luftbild abgegriffen). Verlauf: build/rundkurs/trasse.json.
 
 extra_roads(roads) wird von roads.load_roads aufgerufen (wie hockenheim_access.extra_roads) und liefert EINEN Weg,
 der an beiden Enden die vorhandenen Knoten der L 595 bzw. K 4105 benutzt.
@@ -21,7 +21,7 @@ DORF = [(494788.1, 5473006.2), (494783.5, 5473017.2), (494779.2, 5473028.3), (49
         (494771.6, 5473051.0), (494766.7, 5473062.0), (494762.1, 5473073.1), (494757.6, 5473084.3),
         (494752.6, 5473095.2), (494747.6, 5473106.1), (494743.7, 5473117.5), (494742.1, 5473130.4),
         (494742.6, 5473142.7), (494740.7, 5473154.2), (494736.5, 5473165.2)]
-# (mit build/rundkurs/dorf_fein.py in die Gasse zwischen den LoD2-Gebäuden gelegt: Abstand zur Bebauung >= 2,8 m)
+# (in die Gasse zwischen den LoD2-Gebäuden gelegt: Abstand zur Bebauung >= 2,8 m)
 FILE = BUILD / "rundkurs" / "trasse.json"
 
 

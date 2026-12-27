@@ -33,7 +33,7 @@ PBFS = [OSM_DIR / "karlsruhe-regbez.osm.pbf", BUILD / "bonfeld" / "stuttgart-reg
         BUILD / "ost2" / "hessen.osm.pbf"]
 E_OST = 495                     # Rechteck endet bei E 495 000; alles östlich davon ist Erweiterung
 GRENZE_N = 5485998.0
-# Tore/Schranken an Einmündungen, deren offene Flügel/Pfosten in die Fahrbahn der Nachbarstraße ragen (Prüfung 16.12.)
+# Tore/Schranken an Einmündungen, deren offene Flügel/Pfosten in die Fahrbahn der Nachbarstraße ragen
 AUSLASSEN = {946125280, 1814127672, 1411911598, 7562152962}
 INNEN = 3.0                     # m nach innen: auch Objektränder (Wartehäuschen, Container) bleiben innerhalb
 

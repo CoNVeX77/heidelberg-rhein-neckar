@@ -122,9 +122,8 @@ def _nordrand(roads, ids):
     return out
 
 
-# östlich SCHNITT_E
-# in den Stufe-2-Reihen keine befahrbaren Nebenflächen – Feld-/Waldwege (build._tracks) und befestigte Zusatzflächen
-# (build._paved_extra_for). Nachweis Probebau: build/ost2/ost_grenze_nachher.log (0 Dreiecke östlich E 508768).
+# Östlich SCHNITT_E in den Stufe-2-Reihen keine befahrbaren Nebenflächen – Feld-/Waldwege (build._tracks) und befestigte Zusatzflächen
+# (build._paved_extra_for).
 def _streifen():
     import shapely
     return shapely.box(SCHNITT_E, N0, 600000.0, N1)

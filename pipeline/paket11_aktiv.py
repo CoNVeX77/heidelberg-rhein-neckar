@@ -1,4 +1,4 @@
-"""Freigegebene Feld-, Fassaden- und Lichtmodelle für den regulären Neubau."""
+"""Feld-, Fassaden- und Lichtmodelle für den regulären Neubau."""
 import json
 import shutil
 import hd_export

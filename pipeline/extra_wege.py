@@ -2,7 +2,7 @@
 
 Die Extraktion übernimmt Wohnstraßen nur im Kern von Heidelberg und 350 m beiderseits der B 3. Wo eine Durchgangsstrecke
 ein Stück weit als Wohnstraße eingestuft ist, reißt das Netz ab. Hier stehen solche Lückenschlüsse.
-Erster Fall (Replay 1.12. 20:26): Philippsburg, Skalstraße zwischen Kronenwerkstraße und Söternstraße (391 m).
+Erster Fall: Philippsburg, Skalstraße zwischen Kronenwerkstraße und Söternstraße (391 m).
 
     python extra_wege.py scan     liest die Wege aus dem OSM-Extrakt -> data/osm/extra_wege.pkl
 Einbindung: roads.load_roads -> extra_roads(roads). Daten © OpenStreetMap-Mitwirkende (ODbL).
@@ -24,11 +24,10 @@ WAYS.update({24653259: 5.0, 1149117576: 5.0, 1456095933: 5.0, 308609215: 4.5,   
              171811999: 4.0,                                                       # Zufahrt Gästeparkplatz
              24767830: 4.0})                                                       # Tor zum Kirchenvorplatz
 
-# Gipfelstraßen, die bisher nur als
-# Luftbild auf dem Gelände lagen – Straße „Königstuhl“ + Turmweg (Bergbahn, Fernmeldeturm, Märchenparadies), Sternwartenweg
+# Gipfelstraßen, die bisher nur als Luftbild auf dem Gelände lagen – Straße „Königstuhl“ + Turmweg (Bergbahn, Fernmeldeturm, Märchenparadies), Sternwartenweg
 # und Gelände der Landessternwarte, Alter Hilsbacher Weg und Zufahrten des Max-Planck-Instituts/Haus der Astronomie.
 # Auch private Zufahrten (im Spiel befahrbar wie am Stift Neuburg). Nicht dabei: Hohler Kästenbaumweg/Zufahrten am
-# Fernmeldeturm (in OSM nur über Forstwege angebunden – wären Straßeninseln). Liste aus build/perf/koenigstuhl/scan.py.
+# Fernmeldeturm (in OSM nur über Forstwege angebunden – wären Straßeninseln).
 WAYS.update({
     41279487: 4.0, 1471611635: 4.0,   # Alter Hilsbacher Weg
       # Hohler Kästenbaumweg
@@ -54,8 +53,7 @@ WAYS.update({253242054: 6.5, 253242053: 6.0, 1230832331: 6.0, 1230832332: 5.0,
 WAYS.update({165807648: 5.0})
 
 
-# Zufahrten zur
-# Steinsbergschule (steinsberg.py). Die Extraktion kennt in Sinsheim-Nord keine Wohnstraßen – angebunden wird von der
+# Zufahrten zur Steinsbergschule (steinsberg.py). Die Extraktion kennt in Sinsheim-Nord keine Wohnstraßen – angebunden wird von der
 # Wilhelmstraße über die Alte Daisbacher Straße (bis zum Feldweg-Abzweig) und von Süden über „Zum Friedhof“ zur
 # Westseite der Schule; dazu Parkplatz-Zufahrt und Fahrgassen (OSM 254790219–224) und die Schulzufahrt im Norden.
 WAYS.update({296457736: 6.0, 101267958: 6.0, 1391841042: 5.5,                       # Alte Daisbacher Straße

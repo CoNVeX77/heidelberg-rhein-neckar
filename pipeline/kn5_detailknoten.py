@@ -1,7 +1,7 @@
 """Detailnetze eines Blocks unter einen eigenen Knoten hängen.
 
 Anlass: Im Layout komplett kosten die ~9.200 Detailnetze ferner Blöcke rund 4 ms je Bild, obwohl sie wegen ihrer
-Sichtweite (lod_out < 2 km) gar nicht gezeichnet werden (Test D: abgeschaltet 100 statt 70 fps). Abgeschaltete Netze
+Sichtweite (lod_out < 2 km) gar nicht gezeichnet werden (im Test abgeschaltet 100 statt 70 fps). Abgeschaltete Netze
 kosten nichts. Deshalb: Netze mit 0 < lod_out < DETAIL_MAX kommen unter den Knoten „blkd_E_N“; das Streckenskript
 fern.lua schaltet diesen Knoten je nach Kameraabstand. Alles andere (Fernsicht far_/far2_, Brücken, Wasser, Mauern
 ohne Sichtweite) bleibt direkt unter der Wurzel und immer sichtbar.
@@ -51,8 +51,8 @@ def convert(src, dst):
 def lua(blocks, radius=2300.0, zusatz=(), radius_zusatz=750.0):
     """Streckenskript: Detailknoten je Block nach Abstand der Kamera zur Blockkachel schalten.
     zusatz: Namen der Blockzusatzdateien (zaeune_E_N.kn5, bodenbelag_E_N.kn5 …, Wurzelknoten = Dateiname, Sichtweite
-    <= 450 m).: deren ~83.000 Netze waren immer eingeschaltet und kosteten kartenweit Rechenzeit je Bild
-    ; sie werden jetzt ab radius_zusatz ganz abgeschaltet."""
+    <= 450 m). Deren ~83.000 Netze waren immer eingeschaltet und kosteten kartenweit Rechenzeit je Bild;
+    sie werden jetzt ab radius_zusatz ganz abgeschaltet."""
     rows = []
     for n in sorted(zusatz):
         st = Path(n).stem

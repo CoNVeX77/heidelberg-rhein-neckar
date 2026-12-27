@@ -1,6 +1,6 @@
 """Zoo Heidelberg (zoo.kn5).
 
-Grundlage: OSM-Daten des Zoogeländes (build/zoo/scan.py -> build/zoo/osm.pkl; © OpenStreetMap-Mitwirkende, ODbL):
+Grundlage: OSM-Daten des Zoogeländes (build/zoo/osm.pkl; © OpenStreetMap-Mitwirkende, ODbL):
 Umriss, Besucherwege, Gehege (attraction=animal), Zäune, Teiche, Sandflächen. Die Häuser bleiben die amtlichen
 LoD2-Körper des Blocks 475_5472. Dazu kommen
   - Wege, Wasser und Sand als Flächen auf dem gebauten Gelände (Höhen aus dem Block-KN5),

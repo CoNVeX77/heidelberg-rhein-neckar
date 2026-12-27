@@ -34,7 +34,7 @@ TYPEN = {
 # Lichtfarben (Name, Gewicht): warmweiß, gelblich, kühl (Fernseher/Leuchtstoff)
 FARBEN = {"res": [("a", 0.55), ("b", 0.33), ("c", 0.12)], "office": [("a", 0.3), ("c", 0.7)],
           "shopgf": [("a", 0.6), ("c", 0.4)]}
-LICHT = {"a": "255, 190, 120, 0.010", "b": "255, 160, 80, 0.008", "c": "220, 232, 255, 0.008"}   # im Spiel eingestellt 6.12.
+LICHT = {"a": "255, 190, 120, 0.010", "b": "255, 160, 80, 0.008", "c": "220, 232, 255, 0.008"}   # im Spiel eingestellt
 
 
 def materialnamen(b):
@@ -212,7 +212,7 @@ def teil(blocks, ziel, quelle=None):
     """Nur die Fensternetze der Blöcke `blocks` ({(E, N)}) nach `ziel` schreiben.
     Layouts laden nur einen Teil der Blöcke; mit dem ganzen fensterlicht.kn5 hingen dort Fenster ohne Haus über der
     Fernsicht. Ausblenden per Streckenskript wirkte im Spiel
-    nicht (build/perf/sichtpruefung; ein Grund: große Netze werden beim Schreiben in _0/_1 geteilt und so nicht gefunden).
+    nicht (ein Grund: große Netze werden beim Schreiben in _0/_1 geteilt und so nicht gefunden).
     Je Layout eine eigene Datei ist unabhängig vom Skript und lädt in kleinen Layouts weniger.
     -> (Netze geschrieben, Netze gesamt); schreibt nichts, wenn alle Netze dazugehören."""
     import struct

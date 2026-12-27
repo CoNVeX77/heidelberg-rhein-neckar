@@ -401,7 +401,7 @@ def station():
             for q in proj(mesh['v']).reshape(-1,8,3):
                 if abs(q[:,:2]).max()<18:pumps.append(q[:,:2].mean(0))
     assert np.allclose(pumps,[(-4.635,-2.07),(-4.615,6.11),(-4.605,13.84),(1.365,-2.08)],atol=.02)
-    # Geometrie aus station2.py. Nur Stützen im Block, die Zapfsäulen bleiben unverändert.
+    # Nur Stützen im Block, die Zapfsäulen bleiben unverändert.
     def revise(f):
         # Beibehaltene Dreiecke und Materialien bleiben bytegleich. Vollständig entfernte
         # Einzelnetze am Wurzelknoten ausbuchen, keine degenerierten Ersatzdreiecke.

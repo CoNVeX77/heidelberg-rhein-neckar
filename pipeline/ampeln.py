@@ -1,4 +1,4 @@
-"""Schaltende Ampeln
+"""Schaltende Ampeln.
 
 signs.py setzt je Ampel drei Lampenscheiben (Fußgängersignal: zwei) vor die dunkle Signaltafel. Die Scheiben liegen in
 Netzen `amp_<gruppe><versatz>_<lampe>_c<n>` mit je einem eigenen Material; das Streckenskript `ampeln.lua` schaltet deren

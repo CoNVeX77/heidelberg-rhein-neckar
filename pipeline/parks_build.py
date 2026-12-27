@@ -372,8 +372,7 @@ def build():
             if pk is not None and pk.buffer(-2.0).contains(shapely.Point(x, y)):
                 lamp(Bg, f, i)
                 add("Parkleuchte")
-    # Zäune, Hecken und Mauern liefen quer über
-    # Fahrbahnen (Schwetzinger Schlossgarten, Ladenburg) – an jeder ebenerdigen Fahrbahn unterbrechen.
+    # Zäune, Hecken und Mauern liefen quer über Fahrbahnen (Schwetzinger Schlossgarten, Ladenburg) – an jeder ebenerdigen Fahrbahn unterbrechen.
     from roads import load_roads
     _rs = [w for w in load_roads() if not w["tunnel"] and not w["bridge"]]
     _rt = shapely.STRtree([w["line"].buffer(w["w"] / 2 + 0.3) for w in _rs])       # runde Enden: keine Keile an Wegstößen

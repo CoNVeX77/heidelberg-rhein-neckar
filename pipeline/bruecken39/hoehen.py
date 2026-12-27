@@ -52,7 +52,7 @@ def auslauf(i,j,weit,von,ab,kr,bis):
     for r in np.arange(a+1,bis,1.):u=(r-a)/(bis-a);K.append((float(r),h(r)+v*(1-u*u*(3-2*u))))
     return K+[(float(bis),None)]
 def kanten():
-    """23.12.2026: nebeneinander liegende Decks, die im Bestand eine Laengsstufe hatten. Schalter: hand.json "kanten_aus" (Buchstaben)"""
+    """Nebeneinander liegende Decks, die im Bestand eine Laengsstufe hatten. Schalter: hand.json "kanten_aus" (Buchstaben)"""
     aus=json.loads((m.H/"hand.json").read_text()).get("kanten_aus",[]);o=[]
     if "A" not in aus:o+=[gemeinsam(29349986,4474668,45,45,0,280,-40,320,platte=.75),gemeinsam(4474668,29349986,45,45,0,280,-40,320,platte=.75)]
     if "B" not in aus:o+=[gemeinsam(35929665,35929667,45,45,0,52,-40,92,platte=.75),gemeinsam(35929667,35929665,45,45,0,52,-40,92,platte=.75)]

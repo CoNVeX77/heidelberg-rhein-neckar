@@ -3,7 +3,7 @@
 Wie beim Hauptbahnhof bleibt der Baukörper das amtliche LoD2 (Umriss, Mansard-/Walmdächer, Gauben stimmen dort schon);
 ersetzt wird die Zufallsfassade: roter Neckartäler Sandstein mit Sockel, Rechteckfenstern unten, hohen Rundbogenfenstern
 oben und Gesimsen, Schieferdächer statt Ziegel. Dazu von Hand die steilen Turmhauben, die im LoD2 gekappt sind.
-Daten: build/perf/recherche/stadthalle.txt und ub.txt (OSM, Fotos; Höhen der Hauben geschätzt). Keine Wappen/Schrift.
+Daten: OSM und Fotos; Höhen der Hauben geschätzt. Keine Wappen/Schrift.
 
 BAUTEN: name -> dict(tile, lod2=[Mitten der ersetzten LoD2-Körper], fuss, traufe, rgb=Sandstein, geschosse,
                      hauben=[(E, N, halbe Breite, Azimut°, z Fuß, z Spitze)], kegel=[(E, N, Radius, z Fuß, z Spitze)])

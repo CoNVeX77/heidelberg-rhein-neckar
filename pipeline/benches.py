@@ -1,7 +1,6 @@
 """Sitzbänke aus OpenStreetMap (amenity=bench) als einfache Modelle -> build/benches.kn5.
 
-Rein visuell, keine Kollision,
-Sichtweite 120 m. Ausrichtung aus dem OSM-Tag `direction` (Blickrichtung der Sitzenden), sonst zur nächsten Straße.
+Rein visuell, keine Kollision, Sichtweite 120 m. Ausrichtung aus dem OSM-Tag `direction` (Blickrichtung der Sitzenden), sonst zur nächsten Straße.
 Daten: (c) OpenStreetMap-Mitwirkende, ODbL
 
     python benches.py scan     # OSM-Extrakt lesen -> data/osm/benches.pkl (einige Minuten)
@@ -12,7 +11,7 @@ import sys
 
 import numpy as np
 import shapely
-import shapely.ops                   # fehlte (AttributeError shapely.ops ohne ausstattung.py)
+import shapely.ops
 
 import textures
 from config import BUILD, E_MIN, E_MAX, N_MIN, N_MAX, ORIGIN_E, ORIGIN_N, OSM_DIR

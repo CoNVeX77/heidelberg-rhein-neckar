@@ -2,7 +2,7 @@
 
 Die Große Runde verläuft neu außen um die erweiterte Karte (179 km), dazu kommt
 die Ostrunde (89 km, B 37/B 292/B 45). Je Runde eigene Zeitnahme (Lua + Bestzeiten), Tafeltext/-farbe, Kartenlinie und
-Teleports; Rennbelag/Curbs gelten für alle aktiven Runden gemeinsam. Entwurf/Werkzeuge: build/rundkurs/neu/.
+Teleports; Rennbelag/Curbs gelten für alle aktiven Runden gemeinsam. Arbeitsordner: build/rundkurs/neu/.
 
 Schalter: NEU_FEST=True oder Umgebungsvariable AC_RUNDEN=neu -> neue Runden; sonst die bisherige (runde.json).
 """
@@ -12,7 +12,7 @@ import os
 from config import BUILD
 
 RK = BUILD / "rundkurs"
-NEU_FEST = True    # übernommen
+NEU_FEST = True
 NEU = NEU_FEST or os.environ.get("AC_RUNDEN", "").strip() == "neu"
 
 # Felder: kennung, datei (Kantenliste im Format von runde.json), titel (Meldungen der Zeitnahme), tafel (Text der

@@ -6,7 +6,7 @@ Im amtlichen Modell ist der Hauptbau (Mittelbau, Ehrenhofflügel, Westflügel) n
     Beletage mit Dreiecksgiebeln, quadratische Fenster im 2. OG; die Achsen (~4,5 m) werden je Wand eingepasst
   - Schieferdach: ringsum 45° geneigt, 6 m nach innen, oben flach abgeschlossen (Walm-/Mansardform vereinfacht)
 Der Ostflügel (Körper um 461189.4/5481275.4) hat im LoD2 echte Dächer; er behält seine Form und bekommt nur die Fassade.
-Daten: build/perf/recherche/schloss_mannheim.txt (OSM rel 60105, Fotos; Höhen/Achsmaß geschätzt). Keine Wappen/Monogramme.
+Daten: OSM rel 60105, Fotos; Höhen/Achsmaß geschätzt. Keine Wappen/Monogramme.
 
     python schloss_mannheim.py     -> build/schloss_mannheim.kn5
 """

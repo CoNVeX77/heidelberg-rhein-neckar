@@ -1,5 +1,4 @@
-"""Straßen der Ost-Erweiterung Neckartal / Eberbach / badischer Odenwald (config.OST_BLOCKS) ins Netz übernehmen
-.
+"""Straßen der Ost-Erweiterung Neckartal / Eberbach / badischer Odenwald (config.OST_BLOCKS) ins Netz übernehmen.
 
 Wie nord_roads.py:
 - Hauptnetz (Autobahn bis Kreisstraße) in allen Ost-Blöcken

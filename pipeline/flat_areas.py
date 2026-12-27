@@ -1,7 +1,7 @@
 """Eben befestigte Flächen mit fester Höhe.
 
-Skatepark: Unter dem Nordfeld der Brücke liegt im Gelände-
-modell eine Böschung bis 113 m (DGM unter dem Überbau interpoliert); real sind dort der überdachte Skatepark
+Skatepark: Unter dem Nordfeld der Brücke liegt im Geländemodell
+eine Böschung bis 113 m (DGM unter dem Überbau interpoliert); real sind dort der überdachte Skatepark
 (OSM 138561326, Beton) und daneben ein Basketballplatz (OSM 1136460172) – eben auf Uferhöhe.
 
 Jede Fläche wird
@@ -21,8 +21,7 @@ AREAS = [
         [(476506.0, 5473247.2), (476506.0, 5473248.5), (476509.3, 5473252.4), (476522.9, 5473257.7), (476529.5, 5473258.1),
          (476529.7, 5473244.1), (476525.5, 5473242.4), (476505.7, 5473235.7), (476505.7, 5473240.7), (476505.7, 5473242.0)],
     ]),
-    # OSM 26709317 place=square,
-    # surface=asphalt, 16.910 m²; lag außerhalb der Zusatzflächen (Gras-Physik). DGM 106,3–108,1 m, als geneigte
+    # Messplatz Kirchheim: OSM 26709317 place=square, surface=asphalt, 16.910 m²; lag außerhalb der Zusatzflächen (Gras-Physik). DGM 106,3–108,1 m, als geneigte
     # Ebene (0,8 %, Rest p95 0,26 m) statt fester Höhe: z = z0 + gx·(E − e0) + gy·(N − n0)
     dict(name="messplatz_kirchheim", road_blend=False, plane=(476519.1, 5471008.3, 107.166, -0.001985, 0.007983), polys=[
         [(476493.9, 5471109.0), (476503.6, 5471106.9), (476504.8, 5471106.6), (476537.2, 5471100.7), (476576.8, 5471092.0), (476566.4, 5471010.7), (476553.3, 5470911.7), (476509.8, 5470919.7), (476474.9, 5470927.1), (476460.8, 5470929.5), (476448.5, 5470935.0), (476452.6, 5470955.8), (476465.9, 5470952.7), (476466.2, 5470954.0), (476471.2, 5470977.0), (476471.5, 5470978.2), (476472.1, 5470980.7), (476466.8, 5470990.0), (476475.3, 5471028.9), (476493.9, 5471109.0)],

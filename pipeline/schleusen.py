@@ -28,7 +28,7 @@ TOR_D = 0.6
 FUSS = 0.5           # Wandfuß unter der Sohle
 TIEFE = 3.5          # Sohle unter dem Kammerpegel (Guttenbach: 127,86 -> 124,4)
 
-# pegel: gebautes Unterwasser am Untertor (Block, installierter Stand 17.12.); krone: DGM neben der Kammer bzw. Oberwasser + ~1 m
+# pegel: gebautes Unterwasser am Untertor (Block); krone: DGM neben der Kammer bzw. Oberwasser + ~1 m
 SCHLEUSEN = [
     dict(name="Hafenschleuse Mannheim (Inselhafen)", pegel=87.5, krone=94.7, wand_d=1.6,
          lod2=[(459, 5483, (460000.2, 5483981.3))],

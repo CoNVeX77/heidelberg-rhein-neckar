@@ -29,7 +29,7 @@ KOUT = BUILD / "hockenheim" / "komplett"
 FILES = {"gp": "hockenheim_course_komplett.kn5", "hockenheim_alt": "hockenheim_altkurs.kn5",
          "hockenheim_alt_schik": "hockenheim_altkurs_schik.kn5"}
 TAPER = 40.0
-SEAM_W = 25.0         # m quer: Höhenausgleich an der Naht alte Fahrbahn / GP          # m Höhenangleichung nach dem Abzweig
+SEAM_W = 25.0         # m quer: Höhenausgleich an der Naht alte Fahrbahn / GP
 OPEN = 1.5            # m: schmalere Streifen (Linien-Abweichungen auf gemeinsamen Abschnitten) zählen nicht als Abzweig
 ZONE_W = 45.0         # m seitlich: Bereich, in dem Beiwerk der abzweigenden Strecke entstehen darf
 KEIL = 10.0           # m: so nah an der GP-Fahrbahn stehen keine Planken/Mauern der alten Strecke (Keil der Gabelungen)
@@ -297,7 +297,7 @@ def build():
     kz = shapely.get_parts(SCHIK_ONLY.buffer(17).difference(A._corridor(a, 3.9)))
     kz = shapely.union_all(kz[shapely.intersects(kz, SCHIK_ONLY.buffer(0.5))]).intersection(NEAR).difference(GPFOOT)
     kx.special["hockenheim_alt_schik"] = {"hhr_verge_vis": (vv, vv), "1SAND": (kz, kz)}
-    GKEIL = G_ROAD.buffer(KEIL)      # Leitplanke im Keil der Einmündung (Replay: 290 -> 37 km/h)
+    GKEIL = G_ROAD.buffer(KEIL)      # Leitplanke im Keil der Einmündung
     kx.rules["hockenheim_alt_schik"] = (SCHIK_ONLY, NEAR.difference(GPFOOT),
                                         NEAR.difference(A_ROAD.buffer(1.0)).difference(GPFOOT).difference(GKEIL), rec)
     A.build_layout("hockenheim_alt_schik", kx=kx)

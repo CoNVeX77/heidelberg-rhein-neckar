@@ -1,5 +1,4 @@
-"""Übersicht für die Ost-Erweiterung Neckartal / Eberbach / badischer Odenwald
-.
+"""Übersicht für die Ost-Erweiterung Neckartal / Eberbach / badischer Odenwald.
 
 Liest Hauptstraßen und Ortsnamen im Rahmen E 491–511 / N 5448–5490 aus den OSM-Extrakten (Karlsruhe + Stuttgart),
 die Landesgrenze BW aus dem Basis-DLM (AX_Gebiet_Bundesland) und schreibt

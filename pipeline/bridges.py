@@ -35,7 +35,7 @@ DECK_FIX[143862038] = (116.0, 115.9, 0.002)
 # durchgehend 109,4 -> 109,3 m), Brücke 63405622 0,4 m unter dem DOM; siehe roads._NODE_FIX
 DECK_FIX[25357725] = (109.33, 109.26, 0.0)
 DECK_FIX[63405622] = (109.0, 108.70, 0.0)
-DECK_FIX[786357821] = (103.72, 103.69, 0.0)   # B 37/L 637-Knoten, Kante 24 cm (Kontrollfahrt)
+DECK_FIX[786357821] = (103.72, 103.69, 0.0)   # B 37/L 637-Knoten, Kante 24 cm
 DECK_FIX[156202537] = (111.72, 111.80, 0.0)     # Feldwegbrücke über die L 531 (feldwege.py) – DOM-Profil stieg auf 112,9
 DECK_FIX[786357822] = (103.72, 103.84, 0.0)
 # Speyerer Straße, Zufahrt von der Lessingstraße

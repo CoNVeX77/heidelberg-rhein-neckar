@@ -1,5 +1,4 @@
-"""Mittelstreifen zwischen zwei Richtungsfahrbahnen glätten
-.
+"""Mittelstreifen zwischen zwei Richtungsfahrbahnen glätten.
 
 Geländepunkte im Mittelstreifen bekamen die DGM-Höhe, die Fahrbahnen ihr geglättetes Längsprofil -> ±0,5 m Unterschied,
 sichtbar als Erdspitzen/Gruben zwischen den Fahrbahnen auf allen Autobahnen. Im schmalen Mittelstreifen (Abstand der

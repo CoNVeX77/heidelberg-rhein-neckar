@@ -1,6 +1,6 @@
 """Sportzentrum Nord, Heidelberg (sportzentrum.kn5).
 
-Grundlage: OSM (build/sportzentrum/scan.py -> osm.pkl; © OpenStreetMap-Mitwirkende, ODbL) und das amtliche Luftbild.
+Grundlage: OSM (build/sportzentrum/osm.pkl; © OpenStreetMap-Mitwirkende, ODbL) und das amtliche Luftbild.
 Die 400-m-Rundbahn fehlt in OSM (dort nur die Sprintgerade 618861677) -> aus dem Luftbild vermessen: Achse = lange
 Kante des Rasenplatzes 25769861, Innenkante 37 m, Außenkante 44–45 m, Länge 170,5 m => Normbahn mit 6 Bahnen
 (Geraden 84,39 m, Radius 36,5 m, Bahnbreite 1,22 m), Mitte 1,2 m südlich der Rasenmitte.

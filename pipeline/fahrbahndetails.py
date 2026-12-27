@@ -1,5 +1,4 @@
 """Kanaldeckel, Gullys, Asphaltflicken und Rissverguss auf den Fahrbahnen, kartenweit.
-(Aufwertungsliste).
 
 Alles sind flache Auflagen, die exakt auf der gebauten Fahrbahn liegen: Die Höhe jedes Eckpunkts kommt aus dem
 Fahrbahndreieck darunter (1ROAD_block_* aus build/kn5/block_*.kn5), darüber LIFT. Liegt ein Eckpunkt nicht auf der

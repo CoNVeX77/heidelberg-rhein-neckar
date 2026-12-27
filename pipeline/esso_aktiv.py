@@ -1,4 +1,4 @@
-"""Freigegebene Fotostation auf den gepackten Modellen von Paket 13.
+"""Fotostation auf den gepackten Modellen von Paket 13.
 Neubau der Quelldaten erfordert erneuten Abgleich der Dachstützen.
 """
 import json

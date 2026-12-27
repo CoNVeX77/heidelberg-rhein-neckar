@@ -163,7 +163,7 @@ def paved():
 # die Inseln (tankstellen.py liest hardtwald_inseln). Die Wege außerhalb bleiben unverändert und werden über weiche
 # Verbindungsstücke an ihren alten Knoten (Anker) angeschlossen. Das Vorfeld (Dach + 4 m, ohne Shop) kommt als befestigte
 # Fläche (Fahrbahnphysik, über paved() -> build._paved_extra_for) in den Block. Schalter aus -> alles wie vorher.
-# Rahmen je Station aus dem LoD2-Dach (tankstellen.canopy_info, vermessen in build/perf/tankstellen/hardtwald/rahmen.py):
+# Rahmen je Station aus dem LoD2-Dach (tankstellen.canopy_info):
 # o = Dachmitte, d = Durchfahrt (Dach-Kurzseite, nach Norden), v quer (nach Osten); Teile = (v_von, v_bis, Inseln, Art)
 # zwischen Hauptfahrgasse (6,5 m) und Shop/Dachstützen (Spurrand ≥ 0,35 m zur Hauptgasse, ≥ 0,6 m zu Shop/Stützen).
 HARDTWALD_TANKFLAECHE = True

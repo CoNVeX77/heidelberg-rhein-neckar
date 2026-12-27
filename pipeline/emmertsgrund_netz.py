@@ -1,7 +1,6 @@
 """Straßennetz Boxberg und Emmertsgrund.
 
-Gebaut war nur die Durchgangsstraße, es fehlten
-rund 16 km Wohnstraßen, Zufahrten und Parkgassen. Die Wege stehen in pipeline/emmertsgrund/wege.pkl (eigene Datei, die gemeinsamen
+Gebaut war nur die Durchgangsstraße, es fehlten rund 16 km Wohnstraßen, Zufahrten und Parkgassen. Die Wege stehen in pipeline/emmertsgrund/wege.pkl (eigene Datei, die gemeinsamen
 Straßendaten bleiben unverändert) und zählen nur in Prozessen, die einbau() aufrufen (emmertsgrund_bau.py).
 
     python emmertsgrund_netz.py OSM.pkl       wege.pkl und flaechen.wkb aus einem OSM-Auszug erzeugen
@@ -24,7 +23,7 @@ DURCHFAHRT = {347963546, 347963548}                         # Jellinekstraße, O
 BRUECKEN = {32973638, 217294378, 352689033, 352774129}      # Im Emmertsgrund über den Fußwegen, Deck aus dem Oberflächenmodell
 FUSSGAENGER = {235049202, 354708579, 805541080, 808523306}  # Mombertplatz, Emmertsgrundpassage, Boxberg: Flächen
 OHNE = set()
-# 25.12.2026, Am Götzenberg: Anschluss neuer Wege an die vorhandene Straße (anbinden()). Vorher hob die Zufahrt 805536794 mit ihrer
+# Am Götzenberg: Anschluss neuer Wege an die vorhandene Straße (anbinden()). Vorher hob die Zufahrt 805536794 mit ihrer
 # Geländehöhe die Hauptfahrbahn um bis zu 0,4 m an.
 #   alt     Wege des alten Netzes, die ihr Profil vor dem Ausbau behalten: bis halten[0] m um den Knoten ganz, bis halten[1] m auslaufend
 #   neu     einmündender Weg, er endet am Knoten. Seine Stationen näher als rand m an der alten Achse zählen nicht: dort gilt allein die

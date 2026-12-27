@@ -1,6 +1,6 @@
 """Gelände entlang der alten Hockenheim-Waldschleife auf ein ruhiges Längsprofil legen.
 
-alter langer Hockenheimring als zusätzliches Layout (hockenheim_alt.py). Der Waldboden auf der früheren
+Für den alten langen Hockenheimring als zusätzliches Layout (hockenheim_alt.py). Der Waldboden auf der früheren
 Trasse ist heute dünig (DGM ±2,5 m quer, Erdwall an der Nordkurven-Ausfahrt 5 m) – die Rennstrecke lag eben.
 hockenheim_alt.py profil schreibt build/hockenheim/alt/profil.npz (Stationen, Sollhöhe, Breite, Gradiermaske);
 build.build_tile ruft apply() nach flat_areas: Gelände (z) und Wege (zr) innerhalb Fahrbahn + 4 m auf Sollhöhe − 6 cm,
@@ -40,8 +40,7 @@ def _load():
 
 
 def far_cap(x, y, grid):
-    """Fernstufe der Blöcke
-    (build.add_far_block, 25-m-Raster + Waldkronen-Anhebung bis ~16 m) kannte die Schneise nicht -> ab 450 m von der
+    """Die Fernstufe der Blöcke (build.add_far_block, 25-m-Raster + Waldkronen-Anhebung bis ~16 m) kannte die Schneise nicht -> ab 450 m von der
     Blockmitte lag der Wald-„Hügel“ über der Fahrbahn. -> (Maske im Korridor, Höchsthöhe dort = Sollhöhe)."""
     P = _load()
     x, y = np.asarray(x, float), np.asarray(y, float)

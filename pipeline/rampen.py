@@ -1,7 +1,6 @@
 """Steigung befestigter Zusatzflächen an Straßen begrenzen.
 
-Anlass (Replay 18:22): Parkplätze, Plätze
-und Zufahrten aus paved.py liegen außerhalb der Straßenbreite (+ zpad) direkt auf dem DGM (roads.make_road_z fällt dort
+Anlass: Parkplätze, Plätze und Zufahrten aus paved.py liegen außerhalb der Straßenbreite (+ zpad) direkt auf dem DGM (roads.make_road_z fällt dort
 auf das Gelände zurück, Glättung 1,5 m). Am Hang entstehen so Asphaltschanzen: Parkfläche an der Klingenteichstraße
 124 → 135 m auf 30 m (37 %), im Block 479_5472 sind 26 % der Zusatzflächen steiler als 15 % (OSM-Straßen: 2 %).
 
@@ -18,7 +17,7 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
-ACTIVE = os.environ.get("RAMPEN", "1") == "1"    # nach Test: „Besser, übernehmen“ -> Standard an
+ACTIVE = os.environ.get("RAMPEN", "1") == "1"    # Standard: an
 MAX_GRADE = 0.12          # höchstens 12 % vom Fahrbahnrand weg
 SMOOTH = 4.0              # m Glättung des Geländes unter Zusatzflächen (statt 1,5 m)
 LEVEL = 4.0               # m; am Rand größere Abweichung -> andere Ebene (Damm, Mauer), nicht angleichen

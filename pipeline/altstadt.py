@@ -1,15 +1,15 @@
 """Bekannte Gebäude der Altstadt (und Mannheim): richtige Fassadenart und Farbe.
 Die Baukörper bleiben (amtliches LoD2); hier steht nur, welches Material
-ein Gebäude bekommt. Daten aus der Recherche vom 6.12. (OSM-Lage, Wikipedia; RGB aus Fotos geschätzt).
+ein Gebäude bekommt. Daten: eigene Recherche (OSM-Lage, Wikipedia; RGB aus Fotos geschätzt).
 
 ORTE: name -> dict(pos=(Breite, Länge), r=Suchradius m um die Mitte, wand=…, rgb=(Wandfarbe), glied=(Gliederung),
                    dach=…, laden=Laden-Erdgeschoss?)
 wand: "sandstein" = roter Neckartäler Sandstein (Quader), "putz_sandstein" = heller Putz mit Sandsteingliederung,
       "putz" = Putz, "glas" = Glas/Beton, "sandstein_gelb" = gelber Sandstein
-Stand 6.12. abends: Die Kirchen sind im LoD2 schon „church“ (roter Sandstein). Stadthalle, UB, Haus zum Ritter,
+Die Kirchen sind im LoD2 schon „church“ (roter Sandstein). Stadthalle, UB, Haus zum Ritter,
 Palais Morass und Hexenturm kommen als eigene Modelle mit Sandsteinfassade (sandsteinbau.py), Hauptbahnhof und
 Mannheimer Schloss ebenso (hauptbahnhof.py, schloss_mannheim.py). styles() unten setzt den Rest: Putzbauten mit
-Sandsteingliederung und abweichende Kirchenfarben. Marstall und Neue Universität: Punkt liegt im Hof, noch offen.
+Sandsteingliederung und abweichende Kirchenfarben. Marstall und Neue Universität: Punkt liegt im Hof, nicht zugeordnet.
 """
 
 ORTE = {
@@ -34,7 +34,7 @@ ORTE = {
     "christuskirche_mannheim": dict(pos=(49.48464, 8.48071), r=30, wand="sandstein_gelb", rgb=(215, 195, 150), glied=(190, 170, 130), dach="kupfer", laden=False),
 }
 
-# (Kachel, LoD2-Mitte E/N) -> (Fassadentyp oder None = behalten, RGB, Laden-EG) – Mitten am 6.12. aus lod2.parse gelesen
+# (Kachel, LoD2-Mitte E/N) -> (Fassadentyp oder None = behalten, RGB, Laden-EG) – Mitten aus lod2.parse
 STILE = {
     "providenzkirche": ((478, 5473), (478383.6, 5473177.0), None, (235, 232, 225), False),
     "rathaus": ((479, 5473), (479064.4, 5473328.4), "burghouse", (225, 222, 215), False),

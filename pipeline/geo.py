@@ -15,7 +15,7 @@ FALLBACK_H = 97.0   # Rheinebene, für Lücken außerhalb BW
 
 DOM_DIR = DGM_DIR.parent / "dom"
 
-# ---- Ersatzgelände für Zonen ohne DGM (Hessen, Rheinland-Pfalz). -------------------------------
+# ---- Ersatzgelände für Zonen ohne DGM (Hessen, Rheinland-Pfalz) -------------------------------
 # Vorher nutzten Gelände (nächster Pixel im Fenster bzw. 97 m bei leerem Fenster), Straßenprofil (Rand halten /
 # Ringsuche) und Brücken (97 m) verschiedene Ersatzhöhen -> zerrissene Straßen (L 535, L 3410). Jetzt EIN globales
 # Raster: 10-m-Mittel aller vorhandenen Kacheln, Lücken = nächster gültiger Wert, mit wachsendem Abstand zur

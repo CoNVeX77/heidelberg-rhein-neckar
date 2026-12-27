@@ -88,7 +88,7 @@ def build(layout, roads, out_dir):
         import runde_linie                                        # Linie auf der Straße, nicht die Sehnen zwischen Knoten
         u = runde_linie.linie(roads, datei=rr["datei"])
         pts = list(zip((u[:, 0] - ORIGIN_E - xmin) / scale, (-(u[:, 1] - ORIGIN_N) - zmin) / scale))
-        # zweite Runde schmaler obenauf, damit auf gemeinsamen Stücken beide zu sehen sind (wie ac-stats)
+        # zweite Runde schmaler obenauf, damit auf gemeinsamen Stücken beide zu sehen sind
         dr.line(pts, fill=(12, 14, 18, 255), width=8 if i_ else 17, joint="curve")
         dr.line(pts, fill=tuple(rr["karte"]) + (255,), width=5 if i_ else 11, joint="curve")
 

@@ -1,4 +1,4 @@
-"""Feuerwachen -> build/feuerwache.kn5 + data/osm/feuerwache_paved.wkb
+"""Feuerwachen -> build/feuerwache.kn5 + data/osm/feuerwache_paved.wkb.
 
 Ausgangslage: Beide Wachen standen nur als LoD2-Klotz mit Standardfassade da, ohne Hof und ohne Zufahrt.
 

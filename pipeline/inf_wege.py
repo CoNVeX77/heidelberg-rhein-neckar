@@ -1,6 +1,5 @@
 """Zwischenwege im Neuenheimer Feld.
-Bestand vorher: im Campus (OSM 26946230) waren nur
-die Straßen gebaut (residential 3,6 km, service 7,2 km); Fuß-/Radwege (footway 10,4 km, path 10,3 km), Fußgängerflächen
+Bestand vorher: im Campus (OSM 26946230) waren nur die Straßen gebaut (residential 3,6 km, service 7,2 km); Fuß-/Radwege (footway 10,4 km, path 10,3 km), Fußgängerflächen
 und private/Rettungs-Zufahrten lagen nur als Luftbild auf dem Gelände (Gras-Physik).
 
   Wege     footway, path, cycleway, pedestrian sowie service ohne Straßenbau (privat, Zufahrt, Rettungsweg, Parkgasse)
@@ -10,7 +9,7 @@ und private/Rettungs-Zufahrten lagen nur als Luftbild auf dem Gelände (Gras-Phy
            (eigene Module); Wege, die schon in tracks.pkl/park_paths.pkl stehen; Stücke unter Gebäuden.
   Flächen  highway=pedestrian/footway mit area=yes -> data/osm/inf_paved.wkb (build._paved_extra_for, Asphalt).
 
-    python inf_wege.py scan     build/inf/osm.pkl (build/inf/scan.py) -> inf_wege.pkl + inf_paved.wkb, Übersicht
+    python inf_wege.py scan     build/inf/osm.pkl (OSM-Auszug) -> inf_wege.pkl + inf_paved.wkb, Übersicht
 Daten: © OpenStreetMap-Mitwirkende (ODbL).
 """
 import pickle

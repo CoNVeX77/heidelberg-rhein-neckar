@@ -1,6 +1,6 @@
 """Seitliche Sprünge an den Übergängen der KI-Spuren messen.
 
-Anlass: Replay vom 30.11. 18:20 – ein KI-Auto zog am Übergang 3 -> 2 Fahrstreifen (B 36, E466920 N5473357) binnen
+Anlass: Ein KI-Auto zog am Übergang 3 -> 2 Fahrstreifen (B 36, E466920 N5473357) binnen
 0,2 s um 2 m nach links in die Spur des Spielers. Ursache: Die Folgespur beginnt seitlich versetzt.
 Liest build/traffic_pilot/fast_lane.aip (oder die angegebene Datei): für jede Verbindung (ConnectEnd, Junctions)
 Abstand zwischen Absprungpunkt und Anfang der Zielspur sowie den Richtungsknick.

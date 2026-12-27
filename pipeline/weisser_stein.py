@@ -1,6 +1,6 @@
 """Weißer Stein (Dossenheim): Fahrstraße, Parkplatz, Aussichtsturm, Biergarten -> build/weisser_stein.kn5
 
-Befund vor dem Umbau (build/perf/weisser_stein/, Bestandsaufnahme 14.12.):
+Befund vor dem Umbau:
   * Die Fahrstraße Hauptweg / Am Weißen Stein (OSM unclassified, Asphalt, 5,2 km ab Dossenheim) war im Spiel eine
     INSEL: 477 m Lücke im Wald (OSM 603955532 + 1305839946, nördlich N 5477,5 nicht extrahiert), am Gipfel fehlten die
     letzten 40 m bis zum Parkplatz (621416856, 506411989), und unten in Dossenheim fehlte der Anschluss über
@@ -35,7 +35,7 @@ import shapely
 
 from config import BUILD
 
-AKTIV = True  # dauerhaft an; vorher Umgebungsvariable WEISSER_STEIN  # Standard aus; zum Bau hier True setzen (oder WEISSER_STEIN=1)
+AKTIV = True
 LUECKE = True
 ANSCHLUSS_DOSSENHEIM = True
 BREITE = 5.0
@@ -58,8 +58,7 @@ BERGSTRASSE = [514539418, 666474172, 514539417, 28913288, 666474174, 665990218, 
                621416856, 506411989]                                                           # Gipfelzufahrt (neu)
 NEU_LUECKE = [603955532, 1305839946, 621416856, 506411989]
 NEU_DOSSENHEIM = [296727563, 26992114, 44829817]       # Talstraße, Talstraße, Wilhelmstraße (residential, Klassenbreite)
-# die Wilhelmstraße endete an der Neubergstraße (Knoten 262447756) blind – Replay 15:25 fuhr geradeaus weiter und stand
-# an der Schulstraße. Es fehlten 30612379 (Neubergstraße -> Schulstraße, bindet auch das tote Ende der Oberen
+# Die Wilhelmstraße endete an der Neubergstraße (Knoten 262447756) blind. Es fehlten 30612379 (Neubergstraße -> Schulstraße, bindet auch das tote Ende der Oberen
 # Beintstraße 313357019 an) und 1341238409 (Schulstraße -> Heidelberger Straße 298492987). Beide residential.
 NEU_DOSSENHEIM += [30612379, 1341238409]
 GIPFEL_W = 4.5                                          # m, die zwei kurzen Gipfelstücke (Parkplatzzufahrt)
@@ -68,8 +67,8 @@ DOSSENHEIM_W = 5.0                                      # m, Talstraße/Wilhelms
 # Luftbild DOP 0,5 m stimmen überein, Straßenmitte rund 4–5 m weiter nördlich) -> Achse dort nach Norden; bei E 476960
 # steht ein Nebengebäude 1,0 m neben der Achse (Nordseite frei 1,5 m, Südseite > 6 m) -> dort 2,5 m nach Süden.
 TAL_SHIFT = [(4.0, 477090.0, 477290.0, 40.0), (-2.5, 476948.0, 476968.0, 20.0)]   # (Versatz m +links/Nord, von E, bis E, Übergang m)
-# Wilhelmstraße im alten Ortskern, Hauswände (Block 475_5476) quer zur OSM-Achse gemessen (build/perf/dossenheim/
-# hausabstand.py): 1341238409 E 476527–476553 Nordwand 1,8–2,8 m / Süd 5,2–7,4 m -> 1,5 m nach Süden;
+# Wilhelmstraße im alten Ortskern, Hauswände (Block 475_5476) quer zur OSM-Achse gemessen:
+# 1341238409 E 476527–476553 Nordwand 1,8–2,8 m / Süd 5,2–7,4 m -> 1,5 m nach Süden;
 # 30612379 E 476760–476793 Südwand 2,6–3,4 m / Nord 4,4–6,1 m -> 1,0 m nach Norden. Beide Wege laufen West -> Ost.
 VERSATZ = {296727563: TAL_SHIFT,
            1341238409: [(-1.5, 476527.0, 476553.0, 5.0)],
